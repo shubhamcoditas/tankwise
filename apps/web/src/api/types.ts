@@ -484,10 +484,16 @@ export interface ManifestDetail extends Manifest {
   voyage: Voyage;
   vessel: Vessel;
   port: Port;
-  lines: ManifestLine[];
+  portCall?: PortCall;
+  lines: (ManifestLine & { unNumber?: string | null })[];
 }
 
 // ---------- Cleanings ----------
+
+/** GET /cleanings adds totals for every row that matches the filters. */
+export interface CleaningList extends Paged<Cleaning> {
+  totals?: { costUsd: number; hours: number };
+}
 
 export type CleaningStatus = "scheduled" | "completed" | "failed";
 

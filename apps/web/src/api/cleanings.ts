@@ -1,5 +1,5 @@
 import { get } from "./client";
 import { useListQuery, type Filters } from "./hooks";
-import type { Cleaning, Paged } from "./types";
+import type { CleaningList } from "./types";
 
-export const useCleanings = (filters: Filters) => useListQuery(["cleanings", filters], () => get<Paged<Cleaning>>("/cleanings", filters));
+export const useCleanings = (filters: Filters) => useListQuery(["cleanings", filters], () => get<CleaningList>("/cleanings", filters));
