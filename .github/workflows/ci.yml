@@ -1,0 +1,40 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: tankwise
+          POSTGRES_PASSWORD: tankwise
+          POSTGRES_DB: tankwise
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U tankwise"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://tankwise:tankwise@localhost:5432/tankwise
+      TEST_DATABASE_URL: postgres://tankwise:tankwise@localhost:5432/tankwise_test
+      JWT_SECRET: ci-secret
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      # Sunset UI is on the private Coditas registry. Add the read-only CI token as a repo secret.
+      - run: echo "//npm.therixai.com/:_authToken=${{ secrets.SUNSET_NPM_TOKEN }}" >> ~/.npmrc
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
