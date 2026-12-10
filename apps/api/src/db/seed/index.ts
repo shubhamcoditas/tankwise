@@ -312,11 +312,13 @@ export async function seed(url?: string) {
       const status = end < SEED_TODAY ? "completed" : start <= SEED_TODAY ? "in_progress" : "planned";
       const voyageId = voyages.length + 1;
       const voyageNumber = `${v.id}-${start.getUTCFullYear()}-${String(seq).padStart(2, "0")}`;
+      // A few planned voyages get cancelled. Their orders go back to open.
+      const cancelled = status === "planned" && chance(0.1);
       voyages.push({
         id: voyageId,
         vesselId: v.id,
         voyageNumber,
-        status: status === "completed" && chance(0.01) ? "cancelled" : status,
+        status: cancelled ? "cancelled" : status,
         startDate: isoDate(start),
         endDate: isoDate(end),
         notes: chance(0.15) ? pick(["Weather routing advised.", "Charterer requested nitrogen blanket.", "Crew change at first load port.", "Owner's inspection planned."]) : null,
@@ -412,9 +414,9 @@ export async function seed(url?: string) {
           dischargePortId: dischargePort.id,
           laycanStart: isoDate(laycanStart),
           laycanEnd: isoDate(addDays(laycanStart, int(3, 7))),
-          status: status === "completed" ? "delivered" : status === "in_progress" ? "loaded" : "planned",
+          status: status === "completed" ? "delivered" : status === "in_progress" ? "loaded" : cancelled ? "open" : "planned",
           priority: chance(0.15) ? "high" : chance(0.15) ? "low" : "normal",
-          voyageId,
+          voyageId: cancelled ? null : voyageId,
           notes: chance(0.12) ? pick(["Nitrogen padding required.", "Customer surveyor to attend loading.", "First foot sample before full load.", "Heating log to be shared daily.", "Kosher certificate required."]) : null,
           createdById: pick(commercialUserIds),
           createdAt: addDays(laycanStart, -int(10, 45)),
