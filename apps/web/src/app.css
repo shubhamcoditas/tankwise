@@ -1,0 +1,116 @@
+/*
+ * Styles for Tankwise's own elements only. Sunset components are sealed and styled by Sunset.
+ * Read Sunset's variables with var(--sunset-*); never set them.
+ * Class names start with tw- so they never clash with Sunset's.
+ */
+
+.tw-muted { color: var(--sunset-muted-foreground); }
+.tw-small { font-size: var(--sunset-text-caption); }
+.tw-mono { font-family: var(--sunset-font-geist-mono), ui-monospace, monospace; font-size: 0.8125rem; }
+.tw-nowrap { white-space: nowrap; }
+.tw-right { text-align: right; }
+
+/* A coloured dot before a label (cargo categories, legends). */
+.tw-chip { display: inline-flex; align-items: center; white-space: nowrap; }
+.tw-chip + .tw-chip { margin-left: var(--sunset-space-3); }
+.tw-dot { display: inline-block; width: 10px; height: 10px; border-radius: 50%; margin-right: 6px; flex: none; }
+.tw-dot--hatched { border-radius: 2px; background: repeating-linear-gradient(45deg, var(--sunset-muted-foreground) 0 2px, transparent 2px 5px); }
+
+.tw-search { min-width: 260px; max-width: 420px; flex: 1; }
+.tw-date-filter { display: inline-flex; align-items: center; }
+.tw-date-filter > span { margin-right: var(--sunset-space-2); }
+.tw-table { width: 100%; }
+
+/* A row of inline items that wraps. */
+.tw-inline-list > * { margin-right: var(--sunset-space-2); margin-bottom: var(--sunset-space-1); display: inline-flex; }
+
+/* Login page fills the window. */
+.tw-fullscreen { min-height: 100vh; display: flex; }
+.tw-fullscreen > * { flex: 1; }
+.tw-form > * + * { margin-top: var(--sunset-space-3); }
+.tw-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: var(--sunset-space-3); row-gap: var(--sunset-space-3); }
+.tw-form-grid > .tw-span-2 { grid-column: span 2; }
+
+/* ---------- Tank layout ---------- */
+
+.tw-ship { margin: 0; }
+.tw-ship__scroll { overflow-x: auto; padding-bottom: var(--sunset-space-2); }
+.tw-ship__hull { display: flex; align-items: stretch; min-width: calc(var(--rows) * 112px + 140px); }
+.tw-ship__bow,
+.tw-ship__stern {
+  display: flex; align-items: center; justify-content: center; width: 56px; flex: none;
+  background: var(--sunset-muted); color: var(--sunset-muted-foreground);
+  font-size: var(--sunset-text-caption); text-transform: uppercase; letter-spacing: 0.06em;
+}
+.tw-ship__bow { clip-path: polygon(100% 0, 100% 100%, 0 50%); justify-content: flex-end; padding-right: 6px; }
+.tw-ship__stern { border-radius: 0 var(--sunset-radius-lg) var(--sunset-radius-lg) 0; width: 40px; }
+.tw-ship__bow span, .tw-ship__stern span { writing-mode: vertical-rl; transform: rotate(180deg); }
+.tw-ship__deck { flex: 1; background: var(--sunset-muted); padding: var(--sunset-space-2) var(--sunset-space-2); }
+.tw-ship__lane { display: grid; grid-template-columns: repeat(var(--rows), minmax(104px, 1fr)); column-gap: 6px; }
+.tw-ship__rows { display: grid; grid-template-columns: repeat(var(--rows), minmax(104px, 1fr)); column-gap: 6px; padding: 4px 0; }
+.tw-ship__rows span, .tw-ship__lane-label {
+  font-size: 11px; color: var(--sunset-muted-foreground); text-align: center; text-transform: uppercase; letter-spacing: 0.06em;
+}
+.tw-ship__lane-label { text-align: left; padding: 2px 0; }
+
+.tw-tank {
+  position: relative; display: flex; flex-direction: column; align-items: stretch; text-align: left;
+  min-height: 84px; padding: 8px 10px; overflow: hidden;
+  border: 1px solid var(--sunset-border); border-left: 4px solid var(--tank-colour, var(--sunset-border-strong));
+  border-radius: var(--sunset-radius-md);
+  background: var(--sunset-card); color: var(--sunset-foreground);
+  font: inherit; font-size: 12px; line-height: 1.3;
+  transition: box-shadow var(--sunset-duration-fast) var(--sunset-ease-standard), transform var(--sunset-duration-fast) var(--sunset-ease-standard);
+}
+.tw-tank--filled { background: color-mix(in srgb, var(--tank-colour) 16%, var(--sunset-card)); }
+.tw-tank--empty { background: transparent; border: 1px dashed var(--sunset-border); }
+.tw-tank--clickable { cursor: pointer; }
+.tw-tank--clickable:hover { box-shadow: var(--sunset-elevation-2); transform: translateY(-1px); }
+.tw-tank--clickable:focus-visible { outline: var(--sunset-ring-width, 2px) solid var(--sunset-ring); outline-offset: 2px; }
+.tw-tank--selected { outline: 2px solid var(--sunset-primary); outline-offset: 1px; }
+.tw-tank--neighbour { box-shadow: 0 0 0 2px var(--sunset-status-info) inset; }
+.tw-tank--out {
+  color: var(--sunset-muted-foreground);
+  background: repeating-linear-gradient(45deg, var(--sunset-muted) 0 6px, var(--sunset-card) 6px 12px);
+}
+.tw-tank--warning { box-shadow: 0 0 0 2px var(--sunset-status-warning) inset; }
+.tw-tank--danger { box-shadow: 0 0 0 2px var(--sunset-destructive) inset; }
+.tw-tank--success { box-shadow: 0 0 0 2px var(--sunset-status-success) inset; }
+.tw-tank__head { display: flex; justify-content: space-between; align-items: center; }
+.tw-tank__code { font-weight: 600; font-size: 13px; }
+.tw-tank__icons { display: inline-flex; color: var(--sunset-status-warning); }
+.tw-tank__icons > * + * { margin-left: 2px; }
+.tw-tank__label { margin-top: 4px; font-weight: 500; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-tank__sub { color: var(--sunset-muted-foreground); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.tw-tank__fill { position: absolute; left: 0; right: 0; bottom: 0; height: 4px; background: color-mix(in srgb, var(--sunset-foreground) 8%, transparent); }
+.tw-tank__fill > span { display: block; height: 100%; background: var(--tank-colour, var(--sunset-primary)); }
+
+.tw-legend { margin-top: var(--sunset-space-3); font-size: var(--sunset-text-caption); color: var(--sunset-muted-foreground); display: flex; flex-wrap: wrap; row-gap: 6px; }
+
+/* ---------- Compatibility matrix ---------- */
+
+.tw-matrix { overflow-x: auto; }
+.tw-matrix table { border-collapse: separate; border-spacing: 3px; font-size: 12px; }
+.tw-matrix th { font-weight: 500; color: var(--sunset-muted-foreground); padding: 4px 6px; text-align: left; white-space: nowrap; }
+.tw-matrix thead th { writing-mode: vertical-rl; transform: rotate(180deg); text-align: left; height: 120px; vertical-align: bottom; }
+.tw-matrix td { padding: 0; }
+.tw-matrix__cell {
+  width: 76px; height: 46px; border: 1px solid var(--sunset-border); border-radius: var(--sunset-radius-sm);
+  display: flex; flex-direction: column; justify-content: center; align-items: center; font: inherit; font-size: 11px; line-height: 1.25;
+  background: var(--sunset-card); color: var(--sunset-foreground);
+}
+button.tw-matrix__cell { cursor: pointer; }
+button.tw-matrix__cell:hover { box-shadow: var(--sunset-elevation-2); }
+.tw-matrix__cell--none { background: var(--sunset-status-success-subtle); color: var(--sunset-status-success-subtle-foreground); }
+.tw-matrix__cell--light { background: color-mix(in srgb, var(--sunset-status-info-subtle) 70%, var(--sunset-card)); color: var(--sunset-status-info-subtle-foreground); }
+.tw-matrix__cell--standard { background: var(--sunset-status-warning-subtle); color: var(--sunset-status-warning-subtle-foreground); }
+.tw-matrix__cell--full { background: color-mix(in srgb, var(--sunset-status-warning) 30%, var(--sunset-card)); }
+.tw-matrix__cell--banned { background: var(--sunset-destructive-subtle); color: var(--sunset-destructive); font-weight: 600; }
+
+/* ---------- Print (manifests) ---------- */
+
+@media print {
+  .tw-no-print, [data-sidebar], header { display: none !important; }
+  .tw-print-only { display: block !important; }
+}
+.tw-print-only { display: none; }
