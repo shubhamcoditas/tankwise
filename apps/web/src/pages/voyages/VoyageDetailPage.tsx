@@ -105,7 +105,7 @@ export function VoyageDetailPage() {
               }
             >
               <StatCardRow wrap>
-                <StatCard value={formatVolume(v.stats.volumeM3)} label="Cargo on board" description={`${v.orders.length} orders`} />
+                <StatCard value={formatVolume(v.stats.volumeM3)} label="Cargo booked" description={`${v.orders.length} orders on this voyage`} />
                 <StatCard value={formatPct(v.stats.utilisationPct)} label="Tank space used" description="Of in-service capacity" />
                 <StatCard value={formatUsd(v.stats.freightUsd)} label="Freight" description="All orders on this voyage" />
                 <StatCard value={formatUsd(v.stats.cleaningCostUsd)} label="Cleaning cost" description="Tank washing for this voyage" />
