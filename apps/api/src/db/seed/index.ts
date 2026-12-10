@@ -552,6 +552,14 @@ export async function seed(url?: string) {
     });
   }
 
+  // Nothing can be created or updated after "today".
+  const minDate = (a: Date, b: Date) => (a < b ? a : b);
+  for (const o of orders) {
+    o.createdAt = minDate(o.createdAt as Date, addHours(SEED_TODAY, -int(1, 72)));
+    o.updatedAt = minDate(o.updatedAt as Date, SEED_TODAY);
+    if ((o.updatedAt as Date) < (o.createdAt as Date)) o.updatedAt = o.createdAt;
+  }
+
   // References follow creation order, like a real numbering sequence.
   const byCreated = [...orders].sort((a, b) => (a.createdAt as Date).getTime() - (b.createdAt as Date).getTime());
   const counters = new Map<string, number>();
