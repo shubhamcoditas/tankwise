@@ -515,12 +515,27 @@ export async function seed(url?: string) {
   }
 
   // Open orders waiting for a ship: the next ~10 weeks of demand.
+  // Most follow the route of a planned voyage: they load at one of its load ports, discharge at a
+  // later discharge port, and their load dates cover the ship's arrival. The rest fit no voyage.
+  const plannedVoyages = voyages.filter((v) => v.status === "planned");
   for (let i = 0; i < 240; i++) {
     const customer = pick(activeCustomers);
     const category = pick(SEGMENT_CATEGORIES[customer.segment as keyof typeof SEGMENT_CATEGORIES]);
     const product = pick(productsByCategory.get(category)!);
     const lane = pick(LANES);
-    const laycanStart = addDays(SEED_TODAY, int(3, 75));
+    let loadPortId = pick(portsByRegion.get(lane[0])!).id;
+    let dischargePortId = pick(portsByRegion.get(lane[1])!).id;
+    let laycanStart = addDays(SEED_TODAY, int(3, 75));
+    if (i < 190 && plannedVoyages.length > 0) {
+      const voyage = plannedVoyages[i % plannedVoyages.length]!;
+      const calls = portCalls.filter((c) => c.voyageId === voyage.id).sort((a, b) => a.sequence! - b.sequence!);
+      const loadCall = pick(calls.filter((c) => c.purpose === "load"));
+      const dischargeCall = pick(calls.filter((c) => c.purpose === "discharge" && c.sequence! > loadCall.sequence!));
+      loadPortId = loadCall.portId!;
+      dischargePortId = dischargeCall.portId!;
+      const eta = loadCall.eta as Date;
+      laycanStart = addDays(new Date(`${isoDate(eta)}T00:00:00Z`), -int(0, 3));
+    }
     orders.push({
       id: orders.length + 1,
       reference: "",
@@ -528,8 +543,8 @@ export async function seed(url?: string) {
       productId: product.id,
       volumeM3: Math.round(int(600, 7000) / 50) * 50,
       freightRateUsdPerM3: Number((BASE_RATE[category] * faker.number.float({ min: 0.82, max: 1.25 })).toFixed(2)),
-      loadPortId: pick(portsByRegion.get(lane[0])!).id,
-      dischargePortId: pick(portsByRegion.get(lane[1])!).id,
+      loadPortId,
+      dischargePortId,
       laycanStart: isoDate(laycanStart),
       laycanEnd: isoDate(addDays(laycanStart, int(3, 8))),
       status: "open",
