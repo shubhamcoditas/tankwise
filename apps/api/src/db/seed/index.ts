@@ -60,7 +60,7 @@ interface VesselSpec {
   lanes: number[];
 }
 
-// V1–V5 are the five ships in the buildathon problem statement.
+// One spec per ship, V1 to V12: tank rows, sizes, linings, heating and trade lanes.
 const VESSEL_SPECS: VesselSpec[] = [
   { rows: 8, baseCapacity: 1200, coatingMix: ["stainless_steel", "stainless_steel", "epoxy", "phenolic_epoxy"], heatedShare: 0.5, lanes: [0, 1, 11] },
   { rows: 10, baseCapacity: 1500, coatingMix: ["stainless_steel", "zinc_silicate", "phenolic_epoxy", "epoxy", "marineline"], heatedShare: 0.4, lanes: [5, 8, 1] },
