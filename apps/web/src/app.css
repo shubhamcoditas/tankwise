@@ -19,7 +19,7 @@
 .tw-search { min-width: 260px; max-width: 420px; flex: 1; }
 .tw-date-filter { display: inline-flex; align-items: center; }
 .tw-date-filter > span { margin-right: var(--sunset-space-2); }
-.tw-table { width: 100%; }
+.tw-table { width: 100%; overflow-x: auto; }
 
 /* A row of inline items that wraps. */
 .tw-inline-list > * { margin-right: var(--sunset-space-2); margin-bottom: var(--sunset-space-1); display: inline-flex; }
@@ -35,7 +35,7 @@
 
 .tw-ship { margin: 0; }
 .tw-ship__scroll { overflow-x: auto; padding-bottom: var(--sunset-space-2); }
-.tw-ship__hull { display: flex; align-items: stretch; min-width: calc(var(--rows) * 112px + 140px); }
+.tw-ship__hull { display: flex; align-items: stretch; min-width: calc(var(--rows) * 128px + 140px); }
 .tw-ship__bow,
 .tw-ship__stern {
   display: flex; align-items: center; justify-content: center; width: 56px; flex: none;
@@ -46,8 +46,8 @@
 .tw-ship__stern { border-radius: 0 var(--sunset-radius-lg) var(--sunset-radius-lg) 0; width: 40px; }
 .tw-ship__bow span, .tw-ship__stern span { writing-mode: vertical-rl; transform: rotate(180deg); }
 .tw-ship__deck { flex: 1; background: var(--sunset-muted); padding: var(--sunset-space-2) var(--sunset-space-2); }
-.tw-ship__lane { display: grid; grid-template-columns: repeat(var(--rows), minmax(104px, 1fr)); column-gap: 6px; }
-.tw-ship__rows { display: grid; grid-template-columns: repeat(var(--rows), minmax(104px, 1fr)); column-gap: 6px; padding: 4px 0; }
+.tw-ship__lane { display: grid; grid-template-columns: repeat(var(--rows), minmax(120px, 1fr)); column-gap: 6px; }
+.tw-ship__rows { display: grid; grid-template-columns: repeat(var(--rows), minmax(120px, 1fr)); column-gap: 6px; padding: 4px 0; }
 .tw-ship__rows span, .tw-ship__lane-label {
   font-size: 11px; color: var(--sunset-muted-foreground); text-align: center; text-transform: uppercase; letter-spacing: 0.06em;
 }
@@ -105,7 +105,7 @@ button.tw-matrix__cell:hover { box-shadow: var(--sunset-elevation-2); }
 .tw-matrix__cell--light { background: color-mix(in srgb, var(--sunset-status-info-subtle) 70%, var(--sunset-card)); color: var(--sunset-status-info-subtle-foreground); }
 .tw-matrix__cell--standard { background: var(--sunset-status-warning-subtle); color: var(--sunset-status-warning-subtle-foreground); }
 .tw-matrix__cell--full { background: color-mix(in srgb, var(--sunset-status-warning) 30%, var(--sunset-card)); }
-.tw-matrix__cell--banned { background: var(--sunset-destructive-subtle); color: var(--sunset-destructive); font-weight: 600; }
+.tw-matrix__cell--banned { background: var(--sunset-destructive); color: var(--sunset-palette-white); font-weight: 600; }
 
 /* ---------- Print (manifests) ---------- */
 

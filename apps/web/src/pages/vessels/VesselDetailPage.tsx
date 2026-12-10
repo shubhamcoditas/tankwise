@@ -153,7 +153,7 @@ function TanksTab({ vesselId }: { vesselId: string }) {
     const out: Record<string, TankCell> = {};
     for (const t of query.data ?? []) {
       if (!t.lastCargo) continue;
-      out[t.id] = { label: t.lastCargo.productName, sublabel: `${formatNumber(t.capacityM3)} m³ · last cargo`, colour: colourOf(t.lastCargo.categoryCode) };
+      out[t.id] = { label: t.lastCargo.productName, sublabel: `${formatNumber(t.capacityM3)} m³`, colour: colourOf(t.lastCargo.categoryCode) };
     }
     return out;
     // eslint-disable-next-line react-hooks/exhaustive-deps

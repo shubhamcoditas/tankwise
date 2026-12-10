@@ -73,6 +73,14 @@ export function formatDateTime(value: string | Date | null | undefined): string 
   return `${formatDate(d)}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
 }
 
+/** 14 Mar, 09:30, for tight spaces such as a timeline. */
+export function formatShortDateTime(value: string | Date | null | undefined): string {
+  if (!value) return "—";
+  const d = toDate(value);
+  if (Number.isNaN(d.getTime())) return "—";
+  return `${d.getDate()} ${d.toLocaleDateString("en-GB", { month: "short" })}, ${d.toLocaleTimeString("en-GB", { hour: "2-digit", minute: "2-digit" })}`;
+}
+
 /** 14–20 Mar 2026, for a laycan or a voyage window. */
 export function formatDateRange(start: string | null | undefined, end: string | null | undefined): string {
   if (!start || !end) return formatDate(start ?? end);

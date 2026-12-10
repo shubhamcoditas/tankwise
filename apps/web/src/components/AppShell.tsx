@@ -147,7 +147,7 @@ export function AppShell() {
       <Sidebar collapsible="icon">
         <SidebarContent>
           <SidebarHeader>
-            <SidebarBrand name="Tankwise" description="Chemical tanker operations" logo={<Logo />} collapsedLogo={<Logo />} href="/" themeToggle={false} />
+            <SidebarBrand name="Tankwise" description="Tanker operations" logo={<Logo />} collapsedLogo={<Logo />} href="/" themeToggle={false} />
           </SidebarHeader>
           <SidebarNav>
             <SidebarGroup>

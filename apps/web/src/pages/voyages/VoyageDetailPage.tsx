@@ -34,7 +34,7 @@ import { DataTable, type Column } from "@/components/DataTable";
 import { QueryState } from "@/components/QueryState";
 import { StatusBadge } from "@/components/StatusBadge";
 import { TankLayout, type TankCell } from "@/components/TankLayout";
-import { formatDateRange, formatDateTime, formatNumber, formatPct, formatUsd, formatVolume, humanize } from "@/lib/format";
+import { formatDateRange, formatNumber, formatShortDateTime, formatPct, formatUsd, formatVolume, humanize } from "@/lib/format";
 import { purposeLabel } from "@/lib/labels";
 import { orderColumns } from "../orders/orderColumns";
 
@@ -113,8 +113,11 @@ export function VoyageDetailPage() {
             </PageHeader>
             <Page>
               <Section>
+                <TankLoadsCard voyage={v} />
+              </Section>
+              <Section>
                 <Grid>
-                  <GridItem span={12} spanLg={4}>
+                  <GridItem span={12} spanLg={5}>
                     <Card>
                       <CardHeader>
                         <CardTitle>Port calls</CardTitle>
@@ -128,10 +131,10 @@ export function VoyageDetailPage() {
                         ) : (
                           <Timeline variant="day">
                             {v.portCalls.map((c) => (
-                              <TimelineItem key={c.id} time={formatDateTime(c.ata ?? c.eta)} title={`${c.portName} · ${purposeLabel[c.purpose]}`} current={!!c.ata && !c.atd}>
+                              <TimelineItem key={c.id} time={formatShortDateTime(c.ata ?? c.eta)} title={`${c.portName} · ${purposeLabel[c.purpose]}`} current={!!c.ata && !c.atd}>
                                 {c.terminalName ?? "Terminal to be confirmed"}
-                                {c.ata ? ` · arrived ${formatDateTime(c.ata)}` : ""}
-                                {c.atd ? ` · left ${formatDateTime(c.atd)}` : ` · due out ${formatDateTime(c.etd)}`}
+                                {c.ata ? " · arrived" : " · expected"}
+                                {c.atd ? `, left ${formatShortDateTime(c.atd)}` : `, due out ${formatShortDateTime(c.etd)}`}
                               </TimelineItem>
                             ))}
                           </Timeline>
@@ -139,8 +142,16 @@ export function VoyageDetailPage() {
                       </CardContent>
                     </Card>
                   </GridItem>
-                  <GridItem span={12} spanLg={8}>
-                    <TankLoadsCard voyage={v} />
+                  <GridItem span={12} spanLg={7}>
+                    <Card>
+                      <CardHeader>
+                        <CardTitle>Manifests</CardTitle>
+                        <CardDescription>One per loading port call</CardDescription>
+                      </CardHeader>
+                      <CardContent collapse={false}>
+                        <DataTable columns={manifestColumns} rows={v.manifests} rowKey={(m) => m.id} onRowClick={(m) => navigate(`/manifests/${m.id}`)} emptyTitle="No manifests yet" density="compact" />
+                      </CardContent>
+                    </Card>
                   </GridItem>
                 </Grid>
               </Section>
@@ -148,13 +159,6 @@ export function VoyageDetailPage() {
                 <Card>
                   <CardContent collapse={false}>
                     <DataTable columns={orderColumns(["voyage"])} rows={v.orders} rowKey={(o) => o.id} onRowClick={(o) => navigate(`/orders/${o.id}`)} emptyTitle="No orders on this voyage yet" />
-                  </CardContent>
-                </Card>
-              </Section>
-              <Section title="Manifests">
-                <Card>
-                  <CardContent collapse={false}>
-                    <DataTable columns={manifestColumns} rows={v.manifests} rowKey={(m) => m.id} onRowClick={(m) => navigate(`/manifests/${m.id}`)} emptyTitle="No manifests yet" density="compact" />
                   </CardContent>
                 </Card>
               </Section>
@@ -180,7 +184,8 @@ function TankLoadsCard({ voyage }: { voyage: VoyageDetail }) {
       const cap = capacity.get(l.tankId) ?? l.volumeM3;
       out[l.tankId] = {
         label: l.productName,
-        sublabel: `${formatNumber(l.volumeM3)} of ${formatNumber(cap)} m³`,
+        sublabel: `${formatNumber(l.volumeM3)} m³ · ${Math.round((l.volumeM3 / cap) * 100)}%`,
+        title: `${l.tankCode}: ${l.productName}, ${formatNumber(l.volumeM3)} of ${formatNumber(cap)} m³`,
         colour: colour(l.categoryCode),
         fillPct: (l.volumeM3 / cap) * 100,
       };

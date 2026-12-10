@@ -23,12 +23,13 @@ export function orderColumns(hide: string[] = []): Column<OrderRow>[] {
         </>
       ),
     },
-    { key: "customer", header: "Customer", sortKey: "customerName", minWidth: 160, render: (o) => o.customerName },
+    { key: "customer", header: "Customer", sortKey: "customerName", minWidth: 140, wrap: true, render: (o) => o.customerName },
     {
       key: "product",
       header: "Product",
       sortKey: "productName",
-      minWidth: 160,
+      minWidth: 150,
+      wrap: true,
       render: (o) => (
         <>
           {o.productName}
@@ -39,12 +40,22 @@ export function orderColumns(hide: string[] = []): Column<OrderRow>[] {
       ),
     },
     { key: "volume", header: "Volume", sortKey: "volumeM3", align: "numeric", render: (o) => formatVolume(o.volumeM3) },
-    { key: "rate", header: "Rate /m³", sortKey: "freightRateUsdPerM3", align: "numeric", render: (o) => formatRate(o.freightRateUsdPerM3) },
-    { key: "freight", header: "Freight", align: "numeric", render: (o) => formatUsd(o.freightUsd) },
+    {
+      key: "freight",
+      header: "Freight",
+      sortKey: "freightRateUsdPerM3",
+      align: "numeric",
+      render: (o) => (
+        <>
+          {formatUsd(o.freightUsd)}
+          <div className="tw-muted tw-small">{formatRate(o.freightRateUsdPerM3)}/m³</div>
+        </>
+      ),
+    },
     {
       key: "route",
       header: "Route",
-      minWidth: 180,
+      minWidth: 130,
       render: (o) => (
         <>
           {o.loadPortName}

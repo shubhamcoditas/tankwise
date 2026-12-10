@@ -87,9 +87,8 @@ export function OrdersPage() {
                 <TableRow>
                   <TableCell colSpan={3}>This page</TableCell>
                   <TableCell align="numeric">{formatVolume(pageVolume)}</TableCell>
-                  <TableCell />
                   <TableCell align="numeric">{formatUsd(pageFreight)}</TableCell>
-                  <TableCell colSpan={columns.length - 6} />
+                  <TableCell colSpan={columns.length - 5} />
                 </TableRow>
               ) : undefined
             }
