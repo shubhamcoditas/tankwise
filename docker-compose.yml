@@ -1,0 +1,13 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: tankwise
+      POSTGRES_PASSWORD: tankwise
+      POSTGRES_DB: tankwise
+    ports:
+      - "5432:5432"
+    volumes:
+      - tankwise-db:/var/lib/postgresql/data
+volumes:
+  tankwise-db:

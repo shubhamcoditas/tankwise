@@ -1,0 +1,18 @@
+{
+  "name": "tankwise",
+  "private": true,
+  "version": "1.4.0",
+  "description": "Tankwise: fleet, cargo and voyage operations for a chemical tanker company",
+  "packageManager": "pnpm@10.15.1",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "dev": "pnpm -r --parallel dev",
+    "build": "pnpm -r build",
+    "test": "pnpm -r test",
+    "typecheck": "pnpm -r typecheck",
+    "db:up": "docker compose up -d db",
+    "db:migrate": "pnpm --filter @tankwise/api db:migrate",
+    "db:seed": "pnpm --filter @tankwise/api db:seed",
+    "db:reset": "pnpm --filter @tankwise/api db:reset"
+  }
+}
