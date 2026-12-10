@@ -188,7 +188,19 @@ export const voyageRoutes: FastifyPluginAsync = async (app) => {
     const end = body.endDate ?? current.endDate;
     if (end < start) throw badRequest("End date must be on or after the start date");
 
-    const [updated] = await app.db.update(voyages).set(body).where(eq(voyages.id, id)).returning();
+    const [updated] = await app.db.transaction(async (tx) => {
+      // The voyage's orders follow its status: delivered when it completes, back to open when it is cancelled.
+      if (body.status === "completed" && current.status !== "completed") {
+        await tx.update(cargoOrders).set({ status: "delivered", updatedAt: new Date() }).where(and(eq(cargoOrders.voyageId, id), eq(cargoOrders.status, "loaded")));
+      }
+      if (body.status === "cancelled" && current.status !== "cancelled") {
+        await tx
+          .update(cargoOrders)
+          .set({ status: "open", voyageId: null, updatedAt: new Date() })
+          .where(and(eq(cargoOrders.voyageId, id), or(eq(cargoOrders.status, "planned"), eq(cargoOrders.status, "loaded"))));
+      }
+      return tx.update(voyages).set(body).where(eq(voyages.id, id)).returning();
+    });
     if (body.status && body.status !== current.status) {
       await logActivity(app.db, {
         userId: req.user.id,

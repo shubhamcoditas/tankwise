@@ -337,7 +337,9 @@ export async function seed(url?: string) {
       const dischargeCallTimes = new Map<number, Date | null>();
       const loadCallTimes = new Map<number, Date>();
       let clock = addHours(start, int(0, 12));
-      const legHours = (duration * 24) / calls.length;
+      // Sized so the last port call ends before the voyage's end date: at most 12 h to the
+      // first call, 48 h per call, and legs of up to 1.1 × legHours in between.
+      const legHours = (duration * 24 - 12 - calls.length * 48) / (Math.max(1, calls.length - 1) * 1.1);
       calls.forEach((c, ci) => {
         const eta = clock;
         const etd = addHours(eta, int(18, 48));
@@ -373,6 +375,7 @@ export async function seed(url?: string) {
       const targetFill = faker.number.float({ min: allocate ? 0.68 : 0.25, max: allocate ? 0.95 : 0.6 });
       let filled = 0;
       let attempts = 0;
+      const sideVolume = { port: 0, starboard: 0 };
       const voyageOrderIds: number[] = [];
       const manifestByLoadPort = new Map<number, { orderId: number; tankId: string; volume: number }[]>();
       while (filled < totalCap * targetFill && attempts < 60) {
@@ -387,17 +390,31 @@ export async function seed(url?: string) {
         const placements: { tankId: string; volume: number }[] = [];
         if (allocate) {
           const candidates = faker.helpers.shuffle(available.filter((t) => !ctx.loaded.has(t.id!)));
-          for (const t of candidates) {
-            if (placed >= desired) break;
+          const tried = new Set<string>();
+          while (placed < desired) {
+            // Fill the lighter side first, so the ship stays balanced port to starboard.
+            const lighter = sideVolume.port <= sideVolume.starboard ? "port" : "starboard";
+            const t = candidates.find((c) => !tried.has(c.id!) && c.side === lighter) ?? candidates.find((c) => !tried.has(c.id!));
+            if (!t) break;
+            tried.add(t.id!);
             if (!canLoad(t, product, ctx, lastCategory, compatMap, adjForbidden, neighboursOf)) continue;
             const vol = Math.min(t.capacityM3 - int(0, Math.round(t.capacityM3 * 0.06)), desired - placed + 200);
             if (vol < t.capacityM3 * 0.35 && placements.length > 0) continue;
+            // Balance rule: once over half full, port and starboard differ by at most 20% of the load.
+            const nextPort = sideVolume.port + (t.side === "port" ? vol : 0);
+            const nextStarboard = sideVolume.starboard + (t.side === "starboard" ? vol : 0);
+            const nextTotal = nextPort + nextStarboard;
+            if (nextTotal > totalCap / 2 && Math.abs(nextPort - nextStarboard) > 0.2 * nextTotal) continue;
             ctx.loaded.set(t.id!, { category, needsHeating: product.needsHeating!, heatSensitive: product.heatSensitive!, heated: product.needsHeating! });
             placements.push({ tankId: t.id!, volume: vol });
+            sideVolume[t.side!] += vol;
             placed += vol;
           }
           if (placed === 0) continue;
         } else {
+          // Commercial only books cargo that the ship has at least one suitable tank for.
+          const carriable = available.some((t) => product.allowedCoatings!.includes(t.coatingCode!) && (!product.needsHeating || t.heatingAvailable));
+          if (!carriable) continue;
           placed = desired;
         }
         const volume = Math.round(placed);

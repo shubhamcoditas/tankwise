@@ -31,6 +31,25 @@ describe("voyages, manifests and rules", () => {
     expect((await api(ctx, "planner").patch(`/voyages/${created.id}`, { status: "in_progress" })).json().status).toBe("in_progress");
   });
 
+  it("sends a cancelled voyage's orders back to open", async () => {
+    const planned = (await api(ctx).get("/voyages?status=planned&pageSize=50")).json();
+    const voyage = planned.data.find((v: { orderCount: number }) => v.orderCount > 0);
+    const before = (await api(ctx).get(`/voyages/${voyage.id}`)).json();
+    expect((await api(ctx, "planner").patch(`/voyages/${voyage.id}`, { status: "cancelled" })).json().status).toBe("cancelled");
+    const order = (await api(ctx).get(`/orders/${before.orders[0].id}`)).json();
+    expect(order.status).toBe("open");
+    expect(order.voyageId).toBeNull();
+  });
+
+  it("delivers a voyage's loaded orders when it completes", async () => {
+    const running = (await api(ctx).get("/voyages?status=in_progress&pageSize=50")).json();
+    const id = running.data.find((v: { orderCount: number }) => v.orderCount > 0).id;
+    await api(ctx, "ops").patch(`/voyages/${id}`, { status: "completed" });
+    const after = (await api(ctx).get(`/voyages/${id}`)).json();
+    expect(after.orders.length).toBeGreaterThan(0);
+    expect(after.orders.every((o: { status: string }) => o.status === "delivered")).toBe(true);
+  });
+
   it("issues a draft manifest once", async () => {
     const drafts = (await api(ctx).get("/manifests?status=draft&pageSize=1")).json();
     expect(drafts.total).toBeGreaterThan(0);
