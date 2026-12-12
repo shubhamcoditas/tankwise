@@ -1,5 +1,105 @@
 {
   "version": 1,
   "rules": "Only the Product Owner adds or edits features and acceptance criteria. Only the Tester flips passes. Nobody deletes entries (use status: dropped).",
-  "features": []
+  "features": [
+    {
+      "id": "PR-1",
+      "module": "products-refresh",
+      "title": "[frontend] [P0] Refresh button in the Products page header",
+      "acceptance": [
+        "[frontend] Given a signed-in user is on /products and the list has loaded, when the page is shown, then there is exactly one button whose accessible name is \"Refresh\" and it is visible in the page header.",
+        "[frontend] Given the user is signed in as viewer, when /products is shown, then the Refresh button is shown; the same holds for admin, planner, operations and commercial.",
+        "[frontend] Given the user is on another list page such as /customers, when the page is shown, then it has no new Refresh button."
+      ],
+      "test_steps": [
+        "Start the API and the web app (pnpm db:up, pnpm db:reset, pnpm dev) and sign in at http://localhost:5173 as viewer@tankwise.test (password tankwise).",
+        "Open Products in the sidebar navigation. The page title reads \"Products\".",
+        "Check that the page header shows a button labelled \"Refresh\" on the right of the title, and that it is the only control named \"Refresh\" on the page.",
+        "Check that the button is enabled and shows the text \"Refresh\" with no icon.",
+        "Repeat steps 1 to 4 signed in as admin@tankwise.test, planner@tankwise.test, ops@tankwise.test and commercial@tankwise.test: the button is shown each time.",
+        "Open Customers in the sidebar: its header has no Refresh button."
+      ],
+      "status": "todo",
+      "passes": false
+    },
+    {
+      "id": "PR-2",
+      "module": "products-refresh",
+      "title": "[frontend] [P0] Refresh reloads the list the user is looking at and keeps the rows on screen",
+      "acceptance": [
+        "[frontend] Given the list has loaded, when the user presses Refresh, then one new GET /products request is made with the same query parameters (page, pageSize, q, sort, order, category, needsHeating, heatSensitive, coating) as the request that filled the table.",
+        "[frontend] Given the user is on /products?page=2&sort=name&order=desc (a page that exists), when the user presses Refresh, then the address bar still shows page=2, sort=name and order=desc and no navigation to another page or route happens.",
+        "[frontend] Given a product has been added or renamed on the server since the list loaded, when the user presses Refresh and the request succeeds, then the table shows the added or renamed product and the pager total matches the new count.",
+        "[frontend] Given the list shows rows, when the user presses Refresh and the request has not yet answered, then the rows that were on screen are still on screen with the same row count, and no skeleton rows and no \"Nothing here yet\" or \"No matches\" message are shown.",
+        "[frontend] Given the user presses Refresh, while the request is in progress, then the Refresh button is disabled (disabled attribute present) and still has the accessible name \"Refresh\".",
+        "[frontend] Given a reload is in progress, when the user clicks Refresh again or presses Enter or Space on it, then no additional GET /products request is made.",
+        "[frontend] Given the reload has finished with success, then the Refresh button is enabled again.",
+        "[frontend] Given the user presses Refresh and nothing changed on the server, when the request succeeds, then no toast, message or banner appears and the table shows the same rows."
+      ],
+      "test_steps": [
+        "Start the API and the web app (pnpm db:up, pnpm db:reset, pnpm dev) and sign in as planner@tankwise.test (password tankwise).",
+        "Open Products. Wait until the table shows product rows and note the first row's name and the pager total.",
+        "Open the browser's developer tools to the Network tab and filter on \"products\".",
+        "Click Refresh. In the Network tab, check that exactly one new request to /api/products appears, with the same query string as the earlier list request.",
+        "Check that the address bar did not change.",
+        "When the request has finished, check that the table shows product rows, no message or toast appeared, and the Refresh button is enabled.",
+        "Type \"acid\" in the search box, choose a category in the Category filter and go to page 2 if the pager allows it. Wait for the list.",
+        "Click Refresh, then quickly try to click Refresh again. Check that only one new /api/products request was sent, that it carries the search text, the category and the page, and that the URL keeps them.",
+        "Clear the filters with the clear action in the filter bar.",
+        "Open a database command line for the app database: docker compose exec db psql -U tankwise -d tankwise. Run: SELECT name FROM products WHERE id = 1; and note the name.",
+        "In that command line, rename the product: UPDATE products SET name = 'ZZ Probe Product' WHERE id = 1;",
+        "In the browser, click Refresh. Check that \"ZZ Probe Product\" is listed (with the default name sort it is the last row of the last page; use the pager to find it) and that the pager total did not change.",
+        "Restore the name with: UPDATE products SET name = '<the name noted before>' WHERE id = 1; and click Refresh to check it is back."
+      ],
+      "status": "todo",
+      "passes": false
+    },
+    {
+      "id": "PR-3",
+      "module": "products-refresh",
+      "title": "[frontend] [P0] A failed reload shows the error and the Refresh button works again",
+      "acceptance": [
+        "[frontend] Given the list has loaded, when the user presses Refresh and GET /products answers with an error (for example HTTP 500), then the page shows the title \"Couldn't load this page\".",
+        "[frontend] Given a failed reload is shown, then the error also shows the server's error message from the response body (error.message) and no other error text replaces it.",
+        "[frontend] Given a failed reload is shown, then there is a button with the accessible name \"Try again\", and pressing it sends a new GET /products request for the same list.",
+        "[frontend] Given a failed reload is shown, then the Refresh button is enabled again.",
+        "[frontend] Given a failed reload is shown, then the rows that were on screen before the click are still on screen.",
+        "[frontend] Given an error from a failed reload is showing, when a later reload (by Refresh or \"Try again\") succeeds, then the error is no longer shown and the table shows the new list.",
+        "[frontend] Given the user opens /products and the first GET /products fails, when the page settles, then it shows the same error (title \"Couldn't load this page\", the server's message, a \"Try again\" button) instead of an empty table with only column headers."
+      ],
+      "test_steps": [
+        "Start the API and the web app (pnpm db:up, pnpm db:reset, pnpm dev) and sign in as planner@tankwise.test (password tankwise).",
+        "Open Products. Wait until the table shows product rows and note the first row's name.",
+        "Open the browser's developer tools to the Network tab and add a request blocking rule for the URL pattern \"*/api/products*\" (or stop the API server).",
+        "Click Refresh. Check that the Refresh button is disabled while the browser still shows the request as pending, and that the product rows stay on screen.",
+        "Wait up to 15 seconds (the app tries the request again before giving up). Check that an error with the title \"Couldn't load this page\" and the server's message appears in the list area, that the product rows are still on screen and that the Refresh button is enabled.",
+        "Remove the blocking rule (or start the API again).",
+        "Click \"Try again\". Check that the error disappears and the list reloads.",
+        "Add the blocking rule again, click Refresh and wait for the error. Remove the rule, then click Refresh. Check that the error disappears and the table shows the list.",
+        "Keep the blocking rule on, open /products in a new tab (or reload the tab with the rule on). Check that the page shows the \"Couldn't load this page\" error with a \"Try again\" button, not a silent empty table.",
+        "Remove the blocking rule, click \"Try again\" and check that the list loads."
+      ],
+      "status": "todo",
+      "passes": false
+    },
+    {
+      "id": "PR-4",
+      "module": "products-refresh",
+      "title": "[frontend] [P1] After a refresh, a page past the last page shows the last page that exists",
+      "acceptance": [
+        "[frontend] Given the user is on a page number past the last page (for example opened from an old link), when a load or reload returns a total that fits in 3 pages, then the list shows page 3 and the address bar's page is 3.",
+        "[frontend] Given a reload returns a total of 0, when the page settles, then it shows the usual empty state (\"No matches\" when filters are set, \"Nothing here yet\" otherwise) and no error."
+      ],
+      "test_steps": [
+        "Start the API and the web app (pnpm db:up, pnpm db:reset, pnpm dev) and sign in as viewer@tankwise.test (password tankwise).",
+        "Open Products. Wait until the list has loaded and note the last page number in the pager.",
+        "Change the address to http://localhost:5173/products?page=50 and load it. The table is empty because page 50 does not exist.",
+        "Click Refresh. Check that the table shows rows, that the pager marks the last page that exists as the current page and that the address bar's page number is that page.",
+        "Type a search that matches no product, such as \"zzzz-no-such-product\", and wait. Check that the page shows \"No matches\" and no error.",
+        "Click Refresh. Check that the page still shows \"No matches\" and no error."
+      ],
+      "status": "todo",
+      "passes": false
+    }
+  ]
 }

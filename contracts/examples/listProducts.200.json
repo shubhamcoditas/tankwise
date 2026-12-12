@@ -1,0 +1,55 @@
+{
+  "data": [
+    {
+      "id": 1,
+      "name": "Sulphuric acid 98%",
+      "categoryCode": "acid",
+      "unNumber": "1830",
+      "imoShipType": 3,
+      "marpolCategory": "Y",
+      "specificGravity": 1.84,
+      "flashPointC": null,
+      "needsHeating": false,
+      "heatSensitive": false,
+      "minTempC": null,
+      "maxTempC": 40,
+      "allowedCoatings": ["stainless_steel", "marineline"],
+      "description": "Corrosive acid carried in stainless steel or MarineLine tanks. Keep away from alkalis and oxidisers."
+    },
+    {
+      "id": 5,
+      "name": "Acetic acid",
+      "categoryCode": "acid",
+      "unNumber": "2789",
+      "imoShipType": 3,
+      "marpolCategory": "Z",
+      "specificGravity": 1.05,
+      "flashPointC": 39,
+      "needsHeating": true,
+      "heatSensitive": false,
+      "minTempC": 20,
+      "maxTempC": 40,
+      "allowedCoatings": ["stainless_steel"],
+      "description": "Flammable organic acid kept between 20 and 40 °C in stainless steel tanks."
+    },
+    {
+      "id": 20,
+      "name": "Palm oil",
+      "categoryCode": "edible_oil",
+      "unNumber": null,
+      "imoShipType": 2,
+      "marpolCategory": "Y",
+      "specificGravity": 0.89,
+      "flashPointC": null,
+      "needsHeating": true,
+      "heatSensitive": false,
+      "minTempC": 40,
+      "maxTempC": 55,
+      "allowedCoatings": ["stainless_steel", "epoxy", "phenolic_epoxy", "marineline"],
+      "description": "Edible vegetable oil. Heated to stay liquid; only tanks with a food-grade lining."
+    }
+  ],
+  "total": 54,
+  "page": 1,
+  "pageSize": 25
+}

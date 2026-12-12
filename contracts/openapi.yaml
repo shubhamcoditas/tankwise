@@ -1,0 +1,293 @@
+openapi: 3.1.0
+info:
+  title: Tankwise API — Products
+  version: 1.0.0
+  license:
+    name: Proprietary
+    url: https://tankwise.example/terms
+  description: |
+    The product list endpoint used by the Products page (`/products`).
+
+    This is the first published contract for the endpoint that already exists in
+    `apps/api/src/routes/products.ts`. It changes no request or response: it records
+    the current shape so the Frontend can build and test against it.
+
+    Every route needs `Authorization: Bearer <token>` (all roles may read).
+    Lists share the conventions in `docs/api.md`: `page`, `pageSize`, `q`, `sort`,
+    `order` plus the filters listed on the operation.
+servers:
+  - url: /api
+    description: The API base path (Vite proxies `/api` to the API server in development).
+security:
+  - bearerAuth: []
+paths:
+  /products:
+    get:
+      operationId: listProducts
+      summary: List products
+      description: |
+        Returns one page of cargo products. `q` searches the product name and UN number.
+        An unknown `sort` field is a bad request; when `sort` is omitted the list is
+        sorted by `name` ascending.
+      tags:
+        - Products
+      parameters:
+        - name: page
+          in: query
+          description: Page number, starting at 1.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            default: 1
+        - name: pageSize
+          in: query
+          description: Rows per page.
+          required: false
+          schema:
+            type: integer
+            minimum: 1
+            maximum: 200
+            default: 25
+        - name: q
+          in: query
+          description: Free text search over the product name and UN number.
+          required: false
+          schema:
+            type: string
+            maxLength: 200
+        - name: sort
+          in: query
+          description: Field to sort by. Omitting it sorts by `name` ascending.
+          required: false
+          schema:
+            type: string
+            enum:
+              - name
+              - categoryCode
+              - specificGravity
+              - flashPointC
+              - unNumber
+        - name: order
+          in: query
+          description: Sort direction.
+          required: false
+          schema:
+            type: string
+            enum:
+              - asc
+              - desc
+            default: asc
+        - name: category
+          in: query
+          description: Only products in this cargo category (category code).
+          required: false
+          schema:
+            type: string
+            maxLength: 40
+        - name: needsHeating
+          in: query
+          description: Only products that need heating (`true`) or do not (`false`).
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: heatSensitive
+          in: query
+          description: Only products that are heat sensitive (`true`) or are not (`false`).
+          required: false
+          schema:
+            type: string
+            enum:
+              - "true"
+              - "false"
+        - name: coating
+          in: query
+          description: Only products whose accepted coatings include this coating code.
+          required: false
+          schema:
+            type: string
+            maxLength: 40
+      responses:
+        "200":
+          description: One page of products.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ProductList"
+              examples:
+                page:
+                  summary: A realistic page (see contracts/examples/listProducts.200.json)
+                  externalValue: ./examples/listProducts.200.json
+        "400":
+          description: |
+            A query parameter is invalid, for example an unknown `sort` field or a
+            `pageSize` above 200.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                badSort:
+                  summary: Unknown sort field
+                  externalValue: ./examples/listProducts.400.json
+        "401":
+          description: Missing or invalid bearer token.
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/Error"
+              examples:
+                unauthorized:
+                  summary: No token
+                  externalValue: ./examples/listProducts.401.json
+components:
+  securitySchemes:
+    bearerAuth:
+      type: http
+      scheme: bearer
+      bearerFormat: JWT
+  schemas:
+    ProductList:
+      type: object
+      additionalProperties: false
+      required:
+        - data
+        - total
+        - page
+        - pageSize
+      properties:
+        data:
+          type: array
+          maxItems: 200
+          items:
+            $ref: "#/components/schemas/Product"
+        total:
+          type: integer
+          minimum: 0
+          maximum: 2147483647
+          description: Total number of products matching the filters (not just this page).
+        page:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        pageSize:
+          type: integer
+          minimum: 1
+          maximum: 200
+    Product:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - name
+        - categoryCode
+        - unNumber
+        - imoShipType
+        - marpolCategory
+        - specificGravity
+        - flashPointC
+        - needsHeating
+        - heatSensitive
+        - minTempC
+        - maxTempC
+        - allowedCoatings
+        - description
+      properties:
+        id:
+          type: integer
+          minimum: 1
+          maximum: 2147483647
+        name:
+          type: string
+          minLength: 1
+          maxLength: 200
+        categoryCode:
+          type: string
+          minLength: 1
+          maxLength: 40
+          description: Cargo category code (for example `acid`).
+        unNumber:
+          type: [string, "null"]
+          maxLength: 20
+          description: UN number; null for non-hazardous cargo.
+        imoShipType:
+          type: [integer, "null"]
+          enum: [1, 2, 3, null]
+          description: IBC Code ship type; null when not regulated.
+        marpolCategory:
+          type: [string, "null"]
+          enum: [X, Y, Z, OS, null]
+          description: MARPOL pollution category; null when not regulated.
+        specificGravity:
+          type: number
+          minimum: 0.001
+          maximum: 99.999
+          description: Density relative to water (stored with 3 decimals).
+        flashPointC:
+          type: [integer, "null"]
+          minimum: -100
+          maximum: 500
+          description: Flash point in degrees Celsius; null when not applicable.
+        needsHeating:
+          type: boolean
+        heatSensitive:
+          type: boolean
+        minTempC:
+          type: [integer, "null"]
+          minimum: -100
+          maximum: 500
+        maxTempC:
+          type: [integer, "null"]
+          minimum: -100
+          maximum: 500
+        allowedCoatings:
+          type: array
+          maxItems: 20
+          items:
+            type: string
+            minLength: 1
+            maxLength: 40
+          description: Coating codes this cargo may be carried in.
+        description:
+          type: [string, "null"]
+          maxLength: 2000
+    Error:
+      type: object
+      additionalProperties: false
+      required:
+        - error
+      properties:
+        error:
+          type: object
+          additionalProperties: false
+          required:
+            - code
+            - message
+          properties:
+            code:
+              type: string
+              minLength: 1
+              maxLength: 64
+              description: Machine-readable error code (for example `bad_request`).
+            message:
+              type: string
+              minLength: 1
+              maxLength: 500
+              description: Human-readable message shown by the app.
+            details:
+              description: Optional validation detail (a Zod field-error map for `bad_request`).
+              oneOf:
+                - type: object
+                  maxProperties: 50
+                - type: array
+                  maxItems: 100
+                  items: {}
+                - type: string
+                  maxLength: 1000
+                - type: number
+                  minimum: -1000000000
+                  maximum: 1000000000
+                - type: boolean
