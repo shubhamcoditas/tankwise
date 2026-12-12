@@ -1563,3 +1563,18 @@
 {"ts":"2026-12-12T11:30:59.811Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4-pro-0813","status":499,"in":null,"out":null,"ms":1651}
 {"ts":"2026-12-12T11:31:15.498Z","actor":"bridge","kind":"stage.changed","from":"review","to":"build"}
 {"ts":"2026-12-12T11:31:27.601Z","actor":"human","kind":"job.stopped","msg":"smoke run stopped by the operator; all job cards archived"}
+{"ts":"2026-12-12T11:47:04.225Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":44,"out":76,"ms":1968}
+{"ts":"2026-12-12T11:47:05.635Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":44,"out":94,"ms":1391}
+{"ts":"2026-12-12T11:47:06.149Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":44,"out":71,"ms":490}
+{"ts":"2026-12-12T11:47:07.753Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4-pro-0813","status":200,"in":97,"out":128,"ms":1578}
+{"ts":"2026-12-12T11:47:08.776Z","actor":"proxy","kind":"llm.call","model":"z-ai/glm-5.4","status":200,"in":26,"out":31,"ms":996}
+{"ts":"2026-12-12T11:47:17.526Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":69,"out":180,"ms":682}
+{"ts":"2026-12-12T11:47:18.253Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":69,"out":115,"ms":698}
+{"ts":"2026-12-12T11:47:19.480Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":69,"out":115,"ms":1203}
+{"ts":"2026-12-12T11:47:20.612Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1,"out":145,"ms":1103}
+{"ts":"2026-12-12T11:47:21.514Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1,"out":121,"ms":877}
+{"ts":"2026-12-12T11:47:22.757Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1,"out":169,"ms":1217}
+{"ts":"2026-12-12T11:47:32.733Z","actor":"proxy","kind":"llm.call","model":"z-ai/glm-5.4","status":200,"in":31,"out":129,"ms":2150}
+{"ts":"2026-12-12T11:47:32.884Z","actor":"proxy","kind":"llm.call","model":"z-ai/glm-5.4","status":404,"in":null,"out":null,"ms":124}
+{"ts":"2026-12-12T11:47:34.263Z","actor":"proxy","kind":"llm.call","model":"z-ai/glm-5.4","status":200,"in":31,"out":124,"ms":1367}
+{"ts":"2026-12-12T11:47:34.327Z","actor":"proxy","kind":"llm.call","model":"z-ai/glm-5.4","status":404,"in":null,"out":null,"ms":35}
