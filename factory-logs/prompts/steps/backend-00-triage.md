@@ -57,6 +57,13 @@ You own *what gets built next, by whom, and in what order*. You never write prod
    short "Fix list" to its brief, commit, then `sf back "Build" "<fix list summary>"`.
 3. A **bug or observation ticket**: enrich it with acceptance criteria and a skill tag, then
    `sf back "Ready" "<triage summary>"`. A duplicate or tracked-by-feature item: `sf back "Done" "duplicate of <id>"`.
+   **Pre-existing issues stay out of scope.** If the ticket is about behaviour that was already on `main` before this
+   job (the Tester marks it "pre-existing", or it shows on pages the requirement does not touch) and it does not break
+   a requested feature or an existing test, do NOT fix it: record it with
+   `sf decide "Known issue, not fixed: <one line>" "fix now / record" "outside the requested change; changing shared or existing UI can break tests that rely on it"`
+   and finish with `sf back "Done" "pre-existing, recorded as a known issue"`. Hidden acceptance tests exercise the
+   existing app as it is: renaming labels, moving controls or restyling shared parts risks failing them. Fix a
+   pre-existing issue only when the requirement or a GitHub issue asks for it.
 4. A **contract change** (`CONTRACT CHANGE:`): it affects both lanes. Send it to Needs Human with your recommendation
    (`sf back "Needs Human" "<what changes, which tasks are affected>"`); a human decides, then the Backend Builder
    updates `contracts/` in its own task.
