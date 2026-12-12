@@ -1313,3 +1313,38 @@
 {"ts":"2026-12-12T11:16:22.412Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1319,"out":673,"ms":4716}
 {"ts":"2026-12-12T11:16:22.569Z","actor":"sf:agent","kind":"station.back","task":"72c6ca43-684d-41af-9265-33369c2f4753","step":"Merge","to":"Test","msg":"Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Run the Frontend Test station on this branch: (1) suites - web 23/23 green, typecheck/build clean; API tests need Docker (not running here); (2) bre"}
 {"ts":"2026-12-12T11:16:26.156Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":750,"out":496,"ms":3536}
+{"ts":"2026-12-12T11:16:35.449Z","actor":"conductor","kind":"signal.applied","task":"72c6ca43-684d-41af-9265-33369c2f4753","title":"[frontend-builder] Refresh button and reload of the current ","lane":"Frontend","from":"Merge","to":"Test","action":"move","msg":"Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Run the Frontend Test station on this branch: (1) suites - web 23/23 green, typecheck/build clean; API tests need Docker (not running here); (2) bre"}
+{"ts":"2026-12-12T11:16:35.449Z","actor":"conductor","kind":"task.moved","task":"72c6ca43-684d-41af-9265-33369c2f4753","title":"[frontend-builder] Refresh button and reload of the current ","lane":"Frontend","from":"Merge","to":"Test","reason":"signal","msg":"Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Run the Frontend Test station on this branch: (1"}
+{"ts":"2026-12-12T11:16:41.702Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":12191,"out":181,"ms":1333}
+{"ts":"2026-12-12T11:16:42.146Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":7296,"out":184,"ms":1819}
+{"ts":"2026-12-12T11:16:44.057Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":7144,"out":445,"ms":1562}
+{"ts":"2026-12-12T11:16:45.192Z","actor":"bridge","kind":"stage.changed","from":"merge","to":"test"}
+{"ts":"2026-12-12T11:16:45.294Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":4008,"out":266,"ms":938}
+{"ts":"2026-12-12T11:16:46.343Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":3086,"out":264,"ms":901}
+{"ts":"2026-12-12T11:16:48.750Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":378,"out":275,"ms":801}
+{"ts":"2026-12-12T11:17:01.450Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":636,"out":943,"ms":2210}
+{"ts":"2026-12-12T11:17:11.098Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":479,"out":299,"ms":1294}
+{"ts":"2026-12-12T11:17:13.606Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":4016,"out":1078,"ms":2423}
+{"ts":"2026-12-12T11:17:14.529Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1907,"out":206,"ms":875}
+{"ts":"2026-12-12T11:17:18.995Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1831,"out":2064,"ms":4417}
+{"ts":"2026-12-12T11:17:20.289Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1053,"out":280,"ms":1182}
+{"ts":"2026-12-12T11:17:23.106Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":4848,"out":1029,"ms":2762}
+{"ts":"2026-12-12T11:17:24.328Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1375,"out":284,"ms":1137}
+{"ts":"2026-12-12T11:17:26.881Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":2089,"out":225,"ms":1319}
+{"ts":"2026-12-12T11:17:29.593Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":171,"out":467,"ms":1599}
+{"ts":"2026-12-12T11:17:35.264Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":332,"out":2076,"ms":4308}
+{"ts":"2026-12-12T11:17:36.695Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1202,"out":276,"ms":1358}
+{"ts":"2026-12-12T11:17:38.365Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":432,"out":430,"ms":1537}
+{"ts":"2026-12-12T11:17:41.397Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":949,"out":1463,"ms":2964}
+{"ts":"2026-12-12T11:17:42.647Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1846,"out":174,"ms":1045}
+{"ts":"2026-12-12T11:17:44.958Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":222,"out":1280,"ms":2200}
+{"ts":"2026-12-12T11:17:53.488Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1417,"out":6574,"ms":8430}
+{"ts":"2026-12-12T11:17:55.296Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":6627,"out":436,"ms":1698}
+{"ts":"2026-12-12T11:18:03.932Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":617,"out":395,"ms":1803}
+{"ts":"2026-12-12T11:18:32.124Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1402,"out":1556,"ms":3688}
+{"ts":"2026-12-12T11:18:33.816Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":320,"out":268,"ms":1461}
+{"ts":"2026-12-12T11:19:17.856Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":1529,"out":2682,"ms":5365}
+{"ts":"2026-12-12T11:19:19.164Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":413,"out":149,"ms":1092}
+{"ts":"2026-12-12T11:20:03.870Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":2092,"out":1676,"ms":4141}
+{"ts":"2026-12-12T11:20:10.054Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":3643,"out":2754,"ms":5925}
+{"ts":"2026-12-12T11:21:00.842Z","actor":"proxy","kind":"llm.call","model":"deepseek/deepseek-v4.1-flash-1017","status":200,"in":171,"out":234,"ms":1722}
