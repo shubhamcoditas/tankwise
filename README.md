@@ -10,6 +10,16 @@ It is a pnpm monorepo:
 | `apps/web` | Web app. React 19, TypeScript, Vite, React Router, TanStack Query, Sunset UI |
 | `docs/` | API reference, domain guide, architecture notes |
 
+## What this release adds
+
+A **Refresh** button in the header of the Products page (`/products`) reloads the product list from the API without
+reloading the browser. It reloads the page, page size, search text, filters and sort that the user is looking at.
+While the request is in progress the button is disabled and the rows already on screen stay. If the reload (or the
+first load) fails, the list area shows the app's standard failed-load error ("Couldn't load this page", the server's
+message and a "Try again" button) and the loaded rows stay visible. The button and "Try again" work again afterwards.
+After a refresh, a page number past the last page that exists moves back to the last page that exists. Nothing else
+on any other page changes, and no API endpoint or contract changes: the page keeps using the existing `GET /products`.
+
 ## Run it
 
 You need Node.js 22 or later, pnpm 10, Docker (for PostgreSQL) and a token for the Coditas npm registry (Sunset UI is on it).
