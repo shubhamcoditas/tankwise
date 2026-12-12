@@ -50,6 +50,12 @@ Product Owner's decision that a failed reload and a failed first load look the s
 |---|---|---|---|
 | `/products` | GET | The list shown on the page; here its error answers: `{ error: { code, message, details? } }` with 5xx, 4xx, or a body that is not JSON | none |
 
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`**, error shape `Error` (`401` in
+`contracts/examples/listProducts.401.json`, `400` in `listProducts.400.json`). The contract defines no `5xx`
+body and no non-JSON body (the API's error handler answers `{ error: { code, message } }` even for a 500); the
+task's fallback for a non-JSON body is client-side, as the PRD decided. Do not change `contracts/`.
+
 ## Test approach
 Follow the TDD skill: write each test first, see it fail, then build.
 

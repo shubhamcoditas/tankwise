@@ -65,6 +65,11 @@ Sign in once and reuse the session (`storageState`): `planner@tankwise.test`, pa
 |---|---|---|---|
 | `/products` | GET | The list shown on the page, against the real API | none |
 
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`** — the real API must satisfy this schema with mocks off.
+Use the success fixture `contracts/examples/listProducts.200.json` only to seed or assert shapes; the suite
+runs against the live API and a mismatch is a bug against whichever side broke the contract.
+
 ## Test approach
 - **E2E (`e2e/products-refresh/refresh.spec.ts`), real backend, no component mocks:**
   - Count and capture requests with `page.on("request")` filtered on `/api/products` (assert on the request

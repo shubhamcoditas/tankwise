@@ -47,7 +47,13 @@ the page behaves as it does today (the rows stay, nothing is shown) and the butt
 ## Endpoints
 | Resource | Method | Used for | Change |
 |---|---|---|---|
-| `/products` | GET | The list shown on the page: query `page`, `pageSize`, `q`, `sort`, `order`, `category`, `needsHeating`, `heatSensitive`, `coating` | none (existing endpoint, no contract file) |
+| `/products` | GET | The list shown on the page: query `page`, `pageSize`, `q`, `sort`, `order`, `category`, `needsHeating`, `heatSensitive`, `coating` | none (existing endpoint) |
+
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`** (published in Contracts; the request and response are the
+existing ones, no change). Fixtures: `contracts/examples/listProducts.200.json`,
+`listProducts.200.empty.json`, `listProducts.400.json`, `listProducts.401.json` and the break-ui
+`listProducts.worst.json`. The page keeps using `apps/web/src/api/products.ts`; do not change `contracts/`.
 
 ## Test approach
 Follow the TDD skill: write each test first, see it fail, then build.

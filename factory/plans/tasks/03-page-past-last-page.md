@@ -35,6 +35,11 @@ at all show the usual empty state.
 |---|---|---|---|
 | `/products` | GET | The list answer `{ data, total, page, pageSize }` gives the last page | none |
 
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`**, response `ProductList` (`total` is the filtered count,
+`page`/`pageSize` echo the request). Fixtures include the empty page `contracts/examples/listProducts.200.empty.json`
+and the boundary values in `listProducts.worst.json`. Do not change `contracts/`.
+
 ## Test approach
 Follow the TDD skill: write each test first, see it fail, then build.
 
