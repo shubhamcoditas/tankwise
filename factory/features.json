@@ -1,0 +1,5 @@
+{
+  "version": 1,
+  "rules": "Only the Product Owner adds or edits features and acceptance criteria. Only the Tester flips passes. Nobody deletes entries (use status: dropped).",
+  "features": []
+}
