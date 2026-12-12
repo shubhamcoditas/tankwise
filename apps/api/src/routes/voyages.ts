@@ -5,6 +5,7 @@ import { cargoOrders, manifests, portCalls, ports, products, tankCargoHistory, t
 import { logActivity } from "../lib/activity.js";
 import { requireRole } from "../lib/auth.js";
 import { badRequest, notFound } from "../lib/errors.js";
+import { cleaningTimeChargeUsd, netRevenueUsd } from "../lib/money.js";
 import { listQuery, offset, orderBy } from "../lib/pagination.js";
 import { idParam, isoDate, parse } from "../lib/validate.js";
 import { selectOrderRows } from "./orders.js";
@@ -133,12 +134,14 @@ export const voyageRoutes: FastifyPluginAsync = async (app) => {
         .orderBy(asc(tanks.row), asc(tanks.side)),
     ]);
 
-    const [stats] = await app.db.execute<{ capacityM3: number; cleaningCostUsd: number }>(sql`
+    const [stats] = await app.db.execute<{ capacityM3: number; cleaningCostUsd: number; cleaningHours: number }>(sql`
       SELECT (SELECT COALESCE(SUM(capacity_m3), 0)::int FROM tanks WHERE vessel_id = ${voyage.vesselId} AND in_service) AS "capacityM3",
-             (SELECT COALESCE(SUM(cost_usd), 0)::int FROM tank_cleanings WHERE voyage_id = ${id}) AS "cleaningCostUsd"`);
+             (SELECT COALESCE(SUM(cost_usd), 0)::int FROM tank_cleanings WHERE voyage_id = ${id}) AS "cleaningCostUsd",
+             (SELECT COALESCE(SUM(hours), 0)::int FROM tank_cleanings WHERE voyage_id = ${id}) AS "cleaningHours"`);
     const active = orders.filter((o) => o.status !== "cancelled");
     const volumeM3 = active.reduce((a, o) => a + o.volumeM3, 0);
     const loadedM3 = tankLoads.reduce((a, t) => a + t.volumeM3, 0);
+    const freightUsd = active.reduce((a, o) => a + o.freightUsd, 0);
     return {
       ...voyage,
       vessel,
@@ -148,8 +151,11 @@ export const voyageRoutes: FastifyPluginAsync = async (app) => {
       tankLoads,
       stats: {
         volumeM3,
-        freightUsd: active.reduce((a, o) => a + o.freightUsd, 0),
+        freightUsd,
         cleaningCostUsd: stats!.cleaningCostUsd,
+        cleaningHours: stats!.cleaningHours,
+        cleaningTimeChargeUsd: cleaningTimeChargeUsd(stats!.cleaningHours),
+        netRevenueUsd: netRevenueUsd(freightUsd, stats!.cleaningCostUsd, stats!.cleaningHours),
         utilisationPct: stats!.capacityM3 ? Math.round((loadedM3 / stats!.capacityM3) * 1000) / 10 : 0,
       },
     };

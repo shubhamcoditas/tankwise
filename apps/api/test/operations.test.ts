@@ -13,6 +13,14 @@ describe("voyages, manifests and rules", () => {
     expect(v.stats.utilisationPct).toBeGreaterThan(0);
   });
 
+  it("works out a voyage's net revenue as freight minus cleaning cost minus $200 per cleaning hour", async () => {
+    const list = (await api(ctx).get("/voyages?status=completed&pageSize=1")).json();
+    const { stats } = (await api(ctx).get(`/voyages/${list.data[0].id}`)).json();
+    expect(stats.cleaningHours).toBeGreaterThan(0);
+    expect(stats.cleaningTimeChargeUsd).toBe(stats.cleaningHours * 200);
+    expect(stats.netRevenueUsd).toBeCloseTo(stats.freightUsd - stats.cleaningCostUsd - stats.cleaningHours * 200, 2);
+  });
+
   it("creates a voyage with the next number for that ship", async () => {
     const res = await api(ctx, "planner").post("/voyages", { vesselId: "V3", startDate: "2027-06-01", endDate: "2027-07-01" });
     expect(res.statusCode).toBe(201);

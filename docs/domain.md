@@ -33,6 +33,22 @@ A shipping company moves liquid cargo around the world in chemical tankers. Carg
 | Tank cleaning | Washing a tank between cargoes. It costs money and hours |
 | Previous cargo | What the tank carried last. Its traces can contaminate the next cargo |
 
+## How a voyage's earnings are measured
+
+The company judges every voyage by its **net revenue**:
+
+**Net revenue = freight − cleaning cost − cleaning time charge**
+
+| Part | How it is worked out |
+|---|---|
+| Freight | For each order carried: volume carried (m³) × the order's rate per m³ |
+| Cleaning cost | For each tank used: the cost in USD that the compatibility rule gives for the tank's previous cargo category and the new one. A tank with no cargo history needs no cleaning |
+| Cleaning time charge | For each tank used: the cleaning hours that the same rule gives × **$200**. A ship that waits for a tank to be washed loses time, and the company counts that time as money |
+
+Example: a tank last held an acid. It now takes caustic soda, an alkali. The rule says standard cleaning, $4,800 and 14 hours. That tank costs $4,800 + 14 × $200 = $7,600 before it earns anything.
+
+The voyage page shows freight, cleaning cost and net revenue. The code is in `apps/api/src/lib/money.ts`.
+
 ## Order lifecycle
 
 `open` (agreed, no ship yet) → `planned` (assigned to a voyage) → `loaded` (in the ship's tanks) → `delivered`. An open or planned order can be `cancelled`.

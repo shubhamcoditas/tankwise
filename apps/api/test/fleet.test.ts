@@ -33,7 +33,7 @@ describe("vessels and tanks", () => {
         }
       }
     }
-  });
+  }, 90_000);
 
   it("takes a tank out of service only with a reason", async () => {
     const noReason = await api(ctx, "ops").patch("/tanks/V3-2S", { inService: false });

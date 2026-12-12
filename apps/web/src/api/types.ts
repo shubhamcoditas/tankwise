@@ -454,7 +454,17 @@ export interface VoyageDetail extends Voyage {
   orders: OrderRow[];
   manifests: ManifestRow[];
   tankLoads: TankLoad[];
-  stats: { volumeM3: number; freightUsd: number; cleaningCostUsd: number; utilisationPct: number };
+  stats: {
+    volumeM3: number;
+    freightUsd: number;
+    cleaningCostUsd: number;
+    cleaningHours: number;
+    /** cleaningHours × the hourly charge ($200). */
+    cleaningTimeChargeUsd: number;
+    /** freightUsd − cleaningCostUsd − cleaningTimeChargeUsd. */
+    netRevenueUsd: number;
+    utilisationPct: number;
+  };
 }
 
 // ---------- Manifests ----------
