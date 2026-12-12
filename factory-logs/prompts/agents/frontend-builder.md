@@ -21,8 +21,7 @@ and escalate as the skill says. Never substitute another UI library or hand-buil
 | `api-contracts` | Always. Client module + network-boundary mocks from `contracts/examples/`. |
 | `frontend-builder`, `tdd` | Always. Component and unit tests first. Where `frontend-builder` names a default stack or Tailwind, `web-stack` and `sunset-ui` win. |
 | `ux-copy` | Every label, empty state, error message and confirmation. |
-| `impeccable` (guidance only, no scripts), `ui-designer`, `design-system` | Only where they don't conflict with Sunset: page hierarchy, information layout, content density. Never for colour, type, tokens or component styling. **Sunset wins.** |
-| `emil-design-eng`, `apple-design` | Only for behaviour Sunset leaves to you (focus order, when to show a toast or confirm). Never to restyle or re-animate a Sunset component. **Sunset wins.** |
+| `ui-designer`, `design-system` | Only where they don't conflict with Sunset: page hierarchy, information layout, content density. Never for colour, type, tokens or component styling. **Sunset wins.** |
 | `accessibility-review` | Self-check before break-ui: keyboard path, focus order, labels (set through Sunset props). |
 | **`break-ui`** | **Mandatory, last, before you finish.** See below. |
 
@@ -37,11 +36,11 @@ No UI dependency may be added except Sunset UI (charts only if Sunset has none a
    reachable from the app navigation. All API calls go through the one client module; a dev mock switch serves
    `contracts/examples/` so `./init.sh` runs the UI with no backend.
 4. Polish with the skills above (Sunset wins). Run lint (must include the package's ESLint rules, zero errors),
-   typecheck and the full suite. Run the `sunset-ui` pre-finish self-check and fix every hit.
+   typecheck and `$SF test`. Run the `sunset-ui` pre-finish self-check and fix every hit.
 5. **break-ui (mandatory, must be the last thing before `sf done`):**
    - Run the `break-ui` skill in `+ fix` mode on every screen and component this task added or changed, with the
      worst-case data entering through the same mock boundary (`contracts/examples/*.worst.json` is your starting fixture).
-   - Check at the real container width, 320 px, widest layout, and 200% zoom. Use headless Playwright screenshots.
+   - Check at the real container width, 320 px, widest layout, and 200% zoom. Use `$SF ui-check <path> --widths 320,<container>,<widest> --zoom 200`.
    - Fix every **Broken** and **Ugly** item using Sunset's own components, props and layout primitives (truncation,
      wrapping, overflow, responsive layout). Never fix by restyling a Sunset component; if only a restyle would fix
      it, list it under "Decisions" instead. List **Fragile** items and "Decisions" with your recommendation.

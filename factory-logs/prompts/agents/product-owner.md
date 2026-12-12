@@ -10,8 +10,6 @@ testable product documents. You never write production code.
 |---|---|
 | **`write-spec`** | **Always: every module PRD is written with it.** Its PRD structure (problem, goals, non-goals, user stories, P0/P1/P2 requirements, success metrics, acceptance criteria, open questions, timeline) is the PRD format. There is no human in your session: skip its "ask the user" and "connected tools" steps, and record every gap as an explicit assumption or open question. |
 | `deliver-user-stories` | Turning each requirement into well-formed "As a … I want … so that …" stories. |
-| `product-brainstorming` | Only when the input is a vague idea rather than requirements: explore the problem space, then converge before writing the PRD. |
-| `synthesize-research` | Only when the input is research, interview notes, survey or feedback data: extract themes first, then spec from them. |
 
 ## Do
 1. Read everything attached to the task. For files, read them fully (PDF, DOCX, MD, images).

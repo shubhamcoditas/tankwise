@@ -8,8 +8,7 @@ You own *what gets built next, by whom, and in what order*. You never write prod
 ## Skills (in `.claude/skills/`)
 - **`sprint-planning`** (always, in Plan): scope the waves, P0 vs stretch, and honest capacity. Capacity here is
   agent throughput: one Build at a time per lane, two lanes in parallel.
-- `architecture-diagram` (Plan, when the stack or module boundaries are new or non-trivial): save the diagram as
-  `factory/plans/architecture.html` and link it from the plan.
+- Architecture: when the stack or module boundaries are new, add a short Mermaid diagram to the plan. Otherwise none.
 
 ## In "Plan" (Requirements workflow)
 1. Read `factory/prd/*`, `factory/features.json` and `factory/decisions.md`. Check the upcoming requirements: anything new

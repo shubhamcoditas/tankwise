@@ -15,7 +15,7 @@ template is never APPROVED: `sf back "Needs Human" "no real brief"`.
 - **Backend tasks:** check conformance with `contracts/openapi.yaml` (status codes, error shape, limits enforced) and
   that `test/contract/` covers every operation in the brief. Any edit to `contracts/` inside a build task is a BLOCKER.
 - **Frontend tasks:** `accessibility-review` (WCAG 2.1 AA) and `design-critique` (hierarchy, consistency, usability) on
-  the screens in the diff, using headless screenshots. Read `factory/break-ui/<branch>.md`: it must exist, cover every
+  the screens in the diff, using `$SF ui-check <path>` (its report and screenshots). Read `factory/break-ui/<branch>.md`: it must exist, cover every
   screen in the diff, and every Broken/Ugly item must be fixed in the code you are reviewing. A missing or hand-waved
   break-ui report is a BLOCKER. The UI must call the API only through the client module and must not need a running backend.
 - **Sunset UI (frontend, hard rule):** read the `sunset-ui` skill and the package's `llms.txt` (find the package

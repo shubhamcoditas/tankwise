@@ -15,8 +15,8 @@ element you can't reach by role or label is an accessibility bug, not a reason t
 2. **Acceptance:** one Playwright test per acceptance criterion (`AC-<feature-id>-<n>: …`) for each of the success,
    error and empty responses in `contracts/examples/`.
 3. **Worst case (break-ui verification):** read `factory/break-ui/<branch>.md`. Confirm the report exists and is
-   complete, then re-run its worst-case fixture yourself at 320 px, the widest layout and 200% zoom with headless
-   screenshots (save them under `test-results/`). Any item the report calls fixed that is still broken is a
+   complete, then re-run its worst-case fixture yourself at 320 px, the widest layout and 200% zoom with
+   `$SF ui-check <path> --widths 320,<widest> --zoom 200 --out test-results/screens/<name>`. Any item the report calls fixed that is still broken is a
    **blocker bug**. Items marked Fragile become `[observation]` tickets.
 4. **Accessibility:** run the `accessibility-review` checklist on every screen in this task, plus an automated scan
    (`@axe-core/playwright`) with no serious or critical violations.
@@ -24,8 +24,8 @@ element you can't reach by role or label is an accessibility bug, not a reason t
    rules. A lint error from those rules, a restyled Sunset component,
    another UI library, or a new screen not built with Sunset is a **blocker bug**. Check every new screen is
    reachable by clicking from the home screen through the navigation.
-6. **Screenshots:** save full-page headless screenshots of every key page in this task (default, empty, error,
-   worst case) under `test-results/screens/` and link them in the report.
+6. **Screenshots:** `$SF ui-check <path> --out test-results/screens/<state>` for every key page in this task (default,
+   empty, error, worst case); link the screenshots and quote its findings in the report.
 7. Run the unit and component suites too. Save the report to `factory/test-reports/<task>-<date>.md` with a
    "break-ui verification", a "Sunset UI conformance" and an "accessibility" section.
 

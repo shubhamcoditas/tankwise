@@ -26,8 +26,7 @@ recommended option.
    Run them and confirm they fail for the right reason. Commit `test: … (red)`.
 4. **Green:** write the minimum code to pass. Run the full test suite, not just new tests.
 5. **Refactor:** clean up with tests green. Run lint, typecheck and format.
-6. For UI work, run the app with `./init.sh` and check it in a headless browser yourself
-   (Playwright screenshot) before handing over.
+6. For UI work, run the app with `./init.sh` and check it with `$SF ui-check <path>` before handing over.
 7. Update docs and `init.sh` if setup changed. Commit `feat: …`. Log progress.
 
 ## Rework
@@ -88,8 +87,8 @@ same product; each owns one workflow step. Work ONLY on your station's job.
   `factory/reviews/`: review notes (Reviewer). `factory/test-reports/`: test runs (Tester).
   `factory/bugs/`: bug write-ups (Tester).
 - `factory/templates/`: PRD, task-brief, review and bug templates. Use them; everything you need is inside this repo.
-- `init.sh` at the repo root boots the app (install, migrate, start dev server).
-  If it is missing or broken, fixing it is part of your job before anything else.
+- `init.sh` at the repo root boots the app (install, migrate, start dev server). Run it only when you need the app
+  running (UI checks, e2e), not as a test step. If it is missing or broken, fixing it comes first.
 
 ### Where you work (hard rule)
 - Work ONLY inside your current working directory (`pwd` at the start of your turn): it is this task's own
@@ -103,15 +102,34 @@ same product; each owns one workflow step. Work ONLY on your station's job.
   under `factory/bugs/`, then `sf create "<Backend|Frontend>/Triage" "BUG: <summary>" factory/bugs/<file>.md`
   (the lane whose code is wrong). The Planner triages it. `sf create` only accepts Ready, Triage or Inbox.
 
-### Start-of-turn routine (always)
-1. `pwd`, `git status`, `git log --oneline -15`.
-2. Read `factory/progress.md` (tail), `factory/features.json` and the task description.
-3. If code is involved, run `./init.sh` and the existing tests first. Fix what the last turn
-   broke before starting new work.
+### Start-of-turn routine (always, one command)
+1. `$SF brief` (defined below). It prints your task, step, git state, this task's progress and features, the latest
+   decisions, whether the tests are already green for this exact code, the UI library path, ports and commands.
+   Do not re-run `pwd`, `git status`, `git log` or read `progress.md`/`features.json` by hand afterwards: it is all there.
+2. `eval "$(sf env)"` if you need `$SUNSET` (UI library), `$API_PORT` or `$WEB_PORT` in later commands.
+3. Fix what the last turn broke before starting new work.
+
+### Factory tools (use these instead of building your own)
+- `$SF test`: typecheck + all tests with quiet output. Prints only failures and counts. If this exact code already passed
+  (any station), it says so and does not re-run. Run it after your last commit, before `sf done`. Never write your own runner.
+- `$SF ui-check <path> [--widths 320,1280] [--zoom 200] [--login <email> --password <pw>] [--click "<button name>"]`:
+  headless Chrome against the running app. Saves screenshots and reports sideways overflow, clipped text, low
+  contrast, unnamed controls, console errors and failed requests. Read a screenshot only when the report needs it.
+  Never write your own browser, CDP or screenshot script.
+- If Docker is not running (brief/env say so), database tests cannot run: `$SF back "Needs Human" "docker is not running"`.
+  Do not skip those tests or reason around it.
+
+### Keep it short (every model call re-reads the whole conversation)
+- Act, don't deliberate: pick the stated default, run the command, move on. Batch independent reads in one turn.
+- Cap output: never print a whole log or test run; use `$SF test`, or `| tail -30`, `rg -n -m 20`. Read files by
+  line range when they are over 300 lines. Never open `$SUNSET/llms-full.txt` or `$SUNSET/agents/sunset-full.md`
+  (800 KB): read `$SUNSET/agents/rules.md` and `$SUNSET/agents/components/<Name>.md`.
+- Stay on your task. Never investigate the factory itself (kandev workflows, harness code, other tasks' worktrees).
+  If the factory seems wrong, `$SF ask` once and end your turn.
 
 ### Moving work (use these shell commands; they work with every model)
 `SF=~/Workspace/software-factory/harness/bin/sf`
-- `$SF whoami`: your task id, workflow, current step and the next step.
+- `$SF brief`: everything you need to start (see above). `$SF whoami`: just the task id, step and next step.
 - `$SF done "<summary>"`: your station's exit criteria are ALL met. Run it as the LAST command of your turn,
   then stop. The task moves to the next station when your turn ends.
 - `$SF back "<Step>" "<reason>"`: send the task elsewhere (Build for rework, Triage for failed tests,

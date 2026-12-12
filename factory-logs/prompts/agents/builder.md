@@ -20,8 +20,7 @@ recommended option.
    Run them and confirm they fail for the right reason. Commit `test: … (red)`.
 4. **Green:** write the minimum code to pass. Run the full test suite, not just new tests.
 5. **Refactor:** clean up with tests green. Run lint, typecheck and format.
-6. For UI work, run the app with `./init.sh` and check it in a headless browser yourself
-   (Playwright screenshot) before handing over.
+6. For UI work, run the app with `./init.sh` and check it with `$SF ui-check <path>` before handing over.
 7. Update docs and `init.sh` if setup changed. Commit `feat: …`. Log progress.
 
 ## Rework
