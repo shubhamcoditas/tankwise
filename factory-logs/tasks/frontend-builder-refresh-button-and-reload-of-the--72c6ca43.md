@@ -1,9 +1,9 @@
 # [frontend-builder] Refresh button and reload of the current 
 
 - kandev task: `72c6ca43-684d-41af-9265-33369c2f4753`
-- now at: Frontend / Review (IN_PROGRESS)
-- created: 2026-12-12T10:58:05.483368Z · updated: 2026-12-12T11:06:03.470732Z
-- sessions (one per station visit): 3
+- now at: Frontend / Test (IN_PROGRESS)
+- created: 2026-12-12T10:58:05.483368Z · updated: 2026-12-12T11:08:39.735623Z
+- sessions (one per station visit): 4
 
 ## Task description
 
@@ -3405,7 +3405,7 @@ Two pre-existing shared-table weaknesses found by break-ui (long names forcing h
 
 ---
 
-## Session 8a7f3ab3: SF · Reviewer (started 2026-12-12T11:05:55.448358Z, RUNNING)
+## Session 8a7f3ab3: SF · Reviewer (started 2026-12-12T11:05:55.448358Z, WAITING_FOR_INPUT)
 
 #### 11:05:59 Kickoff prompt (step "Review")
 
@@ -3788,3 +3788,932 @@ Now let me read the Button and PageHeader component docs, to verify the `actions
 SUNSET=apps/web/node_modules/@coditas-ai/sunset-ui; cat "$SUNSET/agents/components/button.md" 2>/dev/null | head -120; echo "=== PAGEHEADER ==="; ls "$SUNSET/agents/components" | grep -i 'page'
 ```
 11:06:31 permission asked: SUNSET=apps/web/node_modules/@coditas-ai/sunset-ui; cat "$SUNSET/agents/components/button.md" 2>/dev/null | head -120; echo "=== PAGEHEADER ==="; ls "$SUNSET/agents/components" | grep -i 'page'
+11:06:33 tool (exit 0, 5408 B out):
+```sh
+SUNSET=apps/web/node_modules/@coditas-ai/sunset-ui; cat "$SUNSET/agents/components/page-header.md"
+```
+11:06:33 permission asked: SUNSET=apps/web/node_modules/@coditas-ai/sunset-ui; cat "$SUNSET/agents/components/page-header.md"
+<details><summary>11:06:34 thinking</summary>
+
+The implementation looks correct per Sunset docs. The Button uses `onClick` + `disabled` and text only, no icon, no className/style/asChild. The `disabled` prop is a standard HTML attribute under "Plus 287 standard HTML and React attributes".
+
+Now let me run the tests, lint, typecheck, build. First check the package.json scripts.
+
+</details>
+11:06:35 tool (exit 0, 1502 B out):
+```sh
+cat package.json | sed -n '1,60p'; echo "=== apps/web package.json scripts ==="; cat apps/web/package.json
+```
+<details><summary>11:06:36 thinking</summary>
+
+Note: apps/web has no separate `lint` script. The skill says "there is no lint script" in the task's Definition of done: "Typecheck and build clean (there is no lint script)". But the sunset-ui skill's pre-finish self-check says to run `pnpm --filter <web-pkg> exec eslint src` — which requires eslint to be installed. Let me check if eslint is available and if the sunset eslint config is wired. The reviewer instructions say: "any error from the package's ESLint rules (run lint yourself; removing or disabling those rules is also a BLOCKER)".
+
+Let me check for eslint config and eslint presence.
+
+</details>
+11:06:37 tool (exit 0, 157 B out):
+```sh
+ls apps/web/eslint.config.* 2>/dev/null; ls eslint.config.* 2>/dev/null; find . -maxdepth 3 -name 'eslint.config.*' 2>/dev/null; echo "--- pnpm exec eslint? ---"; ls node_modules/.bin/eslint 2>/dev/null && echo "eslint present" || echo "no eslint at root"; ls apps/web/node_modules/.bin/eslint 2>/dev/null && echo "eslint present in web" || echo "no eslint in web"
+```
+11:06:37 tool (exit 0, 0 B out):
+```sh
+grep -rn "sunset" eslint.config.mjs apps/web/eslint.config.mjs 2>/dev/null; find . -maxdepth 2 -name '.eslintrc*' 2>/dev/null
+```
+<details><summary>11:06:39 thinking</summary>
+
+No eslint installed at all. The task's Definition of done says "there is no lint script". The reviewer instruction says run lint yourself; removing/disabling rules is a BLOCKER, but if the repo has no eslint config at all, then the sunset lint rules were never wired in. This is a pre-existing repo state, not something this task changed. Let me check whether eslint or any linting exists anywhere.
+
+Actually the sunset-ui skill says "eslint.config.mjs includes the package's lint rules. If the repo lacks them, merge this in..." — but that skill is directed at the Builder (who writes UI). As a Reviewer, the hard rule is: "any error from the package's ESLint rules (run lint yourself; removing or disabling those rules is also a BLOCKER)". But there's no ESLint config in the repo at all, so there's nothing to run. This is a pre-existing gap, not introduced by this diff. I should note it but it's not a blocker for THIS task (the task's own DoD explicitly notes "there is no lint script"). Let me confirm no eslint anywhere in the repo.
+
+</details>
+11:06:40 tool (exit 0, 30 B out):
+```sh
+find . -path './node_modules' -prune -o -path './apps/web/node_modules' -prune -o \( -name 'eslint*' -o -name '.eslintrc*' \) -print 2>/dev/null | head; echo "--- grep eslint in configs ---"; grep -rln "eslint" --include='*.json' --include='*.mjs' --include='*.js' --include='*.cjs' . 2>/dev/null | grep -v node_modules | grep -v factory-logs | head
+```
+<details><summary>11:06:41 thinking</summary>
+
+No eslint config anywhere. There's no `eslint.config.mjs`. So the repo genuinely has no lint. This means the sunset-ui package's ESLint rules are not wired in — but this is pre-existing (the web app's other pages also go un-linted). Not something introduced by this task. I'll note it as an observation (not a blocker for this task, since the DoD explicitly acknowledges "there is no lint script" and this diff doesn't remove or disable any eslint rules).
+
+Actually wait — the reviewer persona hard rule says: "any error from the package's ESLint rules (run lint yourself; removing or disabling those rules is also a BLOCKER)". Since there's no eslint installed, I can't run it. I should note this. But since it's a genuine repo-wide gap and not introduced by this task, and the task brief explicitly states "there is no lint script" in DoD, I'll note it as a MINOR/NIT observation rather than a blocker for this specific diff. Actually, let me be careful — the skill says the sunset lint rules are needed. But this whole repo never set up eslint. That's a broader factory issue; the prior tasks (Products being new in this repo?) — actually Products page already existed before this task. Let me not over-index; I'll note it.
+
+Now, the main review work: run tests, typecheck, build. Let me run them. Also check Docker status for the API tests.
+
+</details>
+11:06:43 tool (exit 0, 384 B out):
+```sh
+cd apps/web && pnpm test 2>&1 | tail -60
+```
+11:06:43 permission asked: cd apps/web && pnpm test 2>&1 | tail -60
+11:06:52 tool (exit 1, 60 B out):
+```sh
+cd apps/web && pnpm typecheck 2>&1 | tail -30
+```
+11:06:53 permission asked: cd apps/web && pnpm typecheck 2>&1 | tail -30
+11:06:53 tool (exit 0, 1312 B out):
+```sh
+pnpm --filter @tankwise/web build 2>&1 | tail -30
+```
+11:06:53 permission asked: pnpm --filter @tankwise/web build 2>&1 | tail -30
+<details><summary>11:07:03 thinking</summary>
+
+The first typecheck command failed because I was already in apps/web directory from the previous `cd apps/web`. Wait actually — the note said `cd carries to the next call only in the main session`. But the previous test command used `cd apps/web`. Then the typecheck command also used `cd apps/web` and it failed with "no such file or directory: apps/web". This is because the shell was already in apps/web. Actually no — the sandbox note says "cd carries to the next call only in the main session, if the command succeeds and ends inside the working directories. Outside them the shell returns to the start folder."
+
+Wait there's a nuance: the working directory is now `~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise/apps/web`. Hmm, the system reminder at the top said "Primary working directory: ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise/apps/web (was .../tankwise)". Wait, the environment update said primary working directory changed to apps/web. Actually let me re-read.
+
+The initial environment said: "Primary working directory: ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise". Then the "Environment update" at the very end of the system prompt said: "Primary working directory: ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise/apps/web (was ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise)".
+
+Wait, actually looking more carefully, the harness note at the end of the user message... no.
+… [truncated 4173 chars]
+
+</details>
+11:07:09 tool (exit 0, 201 B out):
+```sh
+pwd; pnpm --filter @tankwise/web typecheck 2>&1 | tail -20
+```
+11:07:10 permission asked: pwd; pnpm --filter @tankwise/web typecheck 2>&1 | tail -20
+<details><summary>11:07:15 thinking</summary>
+
+Typecheck passes (no output = clean).
+
+Now let me run the sunset-ui self-check commands from the skill.
+
+</details>
+11:07:15 tool (exit 0, 132 B out):
+```sh
+cd ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise && PKG=$(grep -rhoE '"[^"]*/sunset-ui"' apps/web/package.json | tr -d '"' | head -1)
+echo "PKG=$PKG"
+git diff main...HEAD -- 'apps/web/**' | grep -nE '^\+.*(!important|styled\(|css=\{|sx=\{|#[0-9a-fA-F]{3,8}\b|--sunset-[a-z0-9-]+\s*:)' || echo "no restyle/raw-color hits"
+echo "--- foreign UI libs ---"
+grep -nE '"(@mui|@chakra-ui|antd|@mantine|@radix-ui|@headlessui|bootstrap|react-bootstrap|react-toastify|react-select)' apps/web/package.json || echo "none"
+echo "--- new non-test tsx without sunset import ---"
+for f in $(git diff --name-only --diff-filter=A main...HEAD -- 'apps/web/src/**/*.tsx' | grep -viE 'test|spec'); do grep -q "$PKG" "$f" || echo "NO SUNSET: $f"; done; echo "done"
+```
+11:07:16 permission asked: cd ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise && PKG=$(grep -rhoE '"[^"]*/sunset-ui"' apps/web/package.json | tr -d '"' | head -1) echo "PKG=$PKG" git diff main...HEAD -- 'app
+… [truncated 563 chars]
+<details><summary>11:07:20 thinking</summary>
+
+The self-check (minus eslint, which isn't installed) is clean. No restyled Sunset components, no foreign UI libraries.
+
+Now let me review the remaining acceptance criteria carefully. There's one subtle thing I want to verify:
+
+AC-2.6: "Given a reload is in progress, when the user clicks Refresh again or presses Enter or Space on it, then no additional GET /products request is made."
+
+The implementation disables the button via `disabled={query.isFetching}`. A native disabled button won't fire click/Enter/Space. The test covers this. Good.
+
+But wait — there's a subtlety about `isFetching` and `refetch`. When the button is disabled while `isFetching` is true. During the first load, `isFetching` is true, so the button is disabled. Good (E9).
+
+One thing to check: does clicking Refresh trigger exactly one request? `query.refetch({ cancelRefetch: false })` — `cancelRefetch: false` matters if there's already an in-flight request. But since the button is disabled while `isFetching`, there won't be an in-flight request when clicked (except a race). Actually there's a subtle race: `isFetching` becomes true immediately after click (synchronously? actually refetch sets it). With `cancelRefetch: false`, if for some reason two clicks got through before the state update, the second refetch wouldn't cancel the first but would still... actually react-query dedupes: `refetch` with `cancelRefetch: false` will just... let me think. Actually `refetch` always creates a new request unless canceled. 
+… [truncated 7853 chars]
+
+</details>
+11:07:31 tool (exit 0, 1013 B out):
+```sh
+grep -rn "throwOnError\|QueryClient\|new QueryClient" apps/web/src | head -20
+```
+11:07:32 tool (exit 0, 934 B out):
+```sh
+sed -n '1,30p' apps/web/src/App.tsx
+```
+<details><summary>11:07:34 thinking</summary>
+
+No `throwOnError`. Good.
+
+Now, one retry consideration: The App query client retries failed requests (`retry: count < 2` for non-api or 5xx). The test render uses `retry: false`. So in production, a failed refresh would retry twice before settling. That's fine and matches "the app tries the request again before giving up" in PR-3's test steps. And it means during a failed refresh, `isFetching` stays true (button disabled) a bit longer while retrying. Fine. Not a concern for this task, task 02 handles it.
+
+Now let me verify one thing: the `renderWithPendingReload` test's assertion for AC-2.4: it checks `screen.getAllByRole("row")` length equals `rowsBefore.length`. But during a refetch with `keepPreviousData`, the data stays, and the table also renders skeleton? No, skeleton only if `!rows`. rows = previous data. So row count should be identical. Good. But wait — there's a subtle issue: the `loading` prop is `query.isFetching`, and when refetch starts, `query.isFetching` becomes true, `query.isPlaceholderData` true, `query.data` = previous. So `rows` = previous data's rows (same rows). Row count identical. Good.
+
+Now let me also double check the `renderWithPendingReload` callback: `installFetch` uses `globalThis.fetch = vi.fn(...)`. The query client uses `fetch`? Let me check `apps/web/src/api/client.ts` to confirm it uses global fetch (so the mock works). And confirm `get` adds query string params.
+
+</details>
+11:07:36 tool (exit 0, 2755 B out):
+```sh
+cat apps/web/src/api/client.ts
+```
+<details><summary>11:07:37 thinking</summary>
+
+Everything checks out. The client is unchanged (per the rule), uses `fetch` which the test mocks.
+
+Now let me verify the "customers page has no refresh button" and that the diff truly doesn't change other pages. The diff stat showed only ProductsPage.tsx changed among source files (plus new test files). The rules also said don't change DataTable, QueryState, client.ts, hooks.ts. The diff confirms none of those changed.
+
+Let me also verify no other page got a Refresh button (grep).
+
+</details>
+11:07:37 tool (exit ?, 0 B out):
+```sh
+grep -rn "Refresh" apps/web/src --include='*.tsx' --include='*.ts' | grep -v products | grep -v '.test.' | grep -v node_modules
+```
+11:07:38 tool (exit 0, 288 B out):
+```sh
+git diff main...HEAD --name-only
+```
+<details><summary>11:07:39 thinking</summary>
+
+Good. Only ProductsPage.tsx changed among app code, plus two new test files and factory docs.
+
+Now let me check the plan task brief that got modified (12 lines added). Let me see the diff of the plans/tasks/01 file to see what's changed.
+
+</details>
+11:07:39 tool (exit 0, 5836 B out):
+```sh
+git diff main...HEAD -- factory/plans/tasks/01-refresh-button-and-reload.md factory/progress.md
+```
+<details><summary>11:07:41 thinking</summary>
+
+Everything looks consistent. Now let me carefully review the test file for any weaknesses.
+
+Looking at the test file, I want to check a few things:
+
+1. AC-2.4 (rows stay on screen with same row count, no skeleton/no empty). The test:
+```js
+const rowsBefore = screen.getAllByRole("row");
+await user.click(...);
+await waitFor(() => expect(productCalls(calls)).toHaveLength(2));
+expect(screen.getByText(firstProduct)).toBeInTheDocument();
+expect(screen.getAllByRole("row")).toHaveLength(rowsBefore.length);
+```
+This is meaningful: row count before vs after click (while pending). It also checks no "Nothing here yet" / "No matches". But it doesn't explicitly check "no skeleton rows". The skeleton rows are represented by `Skeleton` components from sunset. Does the test check for skeleton? It checks row count stays the same (skeleton would add 8 more rows, changing count). Actually, wait — if `showSkeleton` were true, the table would render 8 skeleton rows PLUS the old rows (because `showSkeleton && ...` and then `rows?.map(...)` both render). Actually looking at DataTable: `{showSkeleton && Array.from({length:8}...)}` then `{rows?.map(...)}`. If `loading && !rows` (showSkeleton), rows would be undefined, so only 8 skeleton rows. If rows present, no skeleton. So the assertion "row count unchanged" would catch a regression where rows disappear (skeleton shows 8 rows, count changes from N to 8). And "no empty message" catches empty state. This is a reasonable functional check. The handoff c
+… [truncated 6015 chars]
+
+</details>
+11:07:52 tool (exit 0, 263 B out):
+```sh
+grep -rn "Role" apps/web/src/api/types.ts | head; echo "---"; grep -rn "export type Role" apps/web/src/api/types.ts
+```
+<details><summary>11:07:54 thinking</summary>
+
+Good. All five roles correctly covered.
+
+Now, let me consider the design-critique/accessibility screenshots requirement more carefully. The reviewer instructions say these skills should be used on screens in the diff. Given the change is a single button, and the break-ui report already did screenshot-based browser checks at multiple widths (which the reviewer must read and verify — I did), I think the accessibility and design dimensions are covered adequately by:
+1. The break-ui report's browser screenshots (button holds up at all widths, disabled state, accessible name confirmed).
+2. The unit tests confirming role/name/disabled semantics by role queries (not internal class names).
+
+Let me do a quick accessibility spot check by reasoning: WCAG 2.1 AA concerns for a header button: color contrast (Sunset handles), focus visible (Sunset button has focus ring), keyboard operability (native button), name/label (text "Refresh"). None violated. No new navigation.
+
+Actually, I should be careful — is there any concern that the button is a native `<button>` or does Sunset's Button render as `<button>`? The Button doc says "Roles: button (or a link, with href)". So without href, it's a `<button>`. And `disabled` is passed as a standard attribute → native `disabled` attribute. The test `toBeDisabled()` passed. Good.
+
+Now, is there anything about the `disabled` prop vs `unavailable`? The Button doc lists both `disabled` (standard HTML attr) and `unavailable` (custom: keeps clicks but fade
+… [truncated 3856 chars]
+
+</details>
+11:08:01 tool (exit 0, 18 B out):
+```sh
+docker info >/dev/null 2>&1 && echo "docker running" || echo "docker NOT running"; docker compose ps 2>/dev/null | head -5 || true
+```
+11:08:01 permission asked: docker info >/dev/null 2>&1 && echo "docker running" || echo "docker NOT running"; docker compose ps 2>/dev/null | head -5 || true
+<details><summary>11:08:02 thinking</summary>
+
+Confirmed Docker not running, so API tests (`pnpm test` at root includes API tests needing PostgreSQL) can't run. I'll note it. But wait — does the root `pnpm test` failure block the review? The reviewer must run "the full test suite myself". The full test suite includes API tests, but they need Docker/PostgreSQL. Let me check if I can run just the web tests (done) and note API tests not run due to Docker. The frontend task's DoD explicitly handles this ("if Docker is not running, say so in the progress entry instead of reporting a pass"). The reviewer's job is to check the frontend change. I've run the web suite (23/23), typecheck, build. API tests are not affected by a frontend-only change and can't run without Docker. This is acceptable and I'll note it.
+
+Actually, let me double-check: is there a risk the frontend change affects the API tests? No — the diff touches only apps/web and factory docs. API tests are in apps/api presumably. The diff doesn't touch apps/api. So API tests are irrelevant to this frontend change. I'll note I couldn't run them but they'd be unaffected.
+
+Now I'm confident this is APPROVED (only NIT-level observations). Let me write the review file, then commit, then run `sf done`.
+
+Let me look at the review template to use the right format.
+
+</details>
+11:08:04 tool (exit 0, 207 B out):
+```sh
+cat factory/templates/review.md 2>/dev/null || ls factory/templates/
+```
+<details><summary>11:08:05 thinking</summary>
+
+Let me check the reviews directory — it was empty. I'll write the review file to `factory/reviews/<task>.md`. The task name is the slug. Let me determine the task filename convention. The task id would be something. Let me use `factory/reviews/01-refresh-button-and-reload.md` or a descriptive name. Looking at progress entries, the task is "[frontend-builder] Refresh button and reload of the current list". Let me check what filename convention is used elsewhere (none yet). I'll use `factory/reviews/01-refresh-button-and-reload.md`.
+
+Now write the review. Verdict: APPROVED. Only NIT observations.
+
+Let me write it carefully, one heading per finding. I'll include a couple NITs:
+
+1. NIT: no ESLint/sunset lint rules wired in the repo (pre-existing, out of scope) — observation that lint can't be run, but diff introduces no lint-regression and DoD explicitly notes no lint script.
+
+2. Maybe a NIT about the AC-2.4 test not explicitly asserting "no skeleton" independent of row count — but it's effectively covered. I could note this as a NIT for future-proofing, but honestly it's fine. I'll mention it as a NIT at most, or skip. The calibration says don't nitpick. I'll keep findings minimal and honest: the review should reflect that everything is solid.
+
+Actually, per the persona, I should be skeptical and thorough, but calibrate against nitpicking. I found no real defects. I'll write a short review with the checks performed and note 1-2 NITs (the lint absence observation, which is legiti
+… [truncated 103 chars]
+
+</details>
+11:08:07 tool edit: Write factory/reviews/01-refresh-button-and-reload.md
+<details><summary>11:08:15 thinking</summary>
+
+Now I need to add a progress entry and commit, then run `sf done`. Let me first check `sf whoami` to understand my task/step, and confirm identity. Actually let me follow the workflow: commit the review, add progress entry, then `sf done`.
+
+Wait — the reviewer instructions: "Approved (only MINOR or NIT left): note them for the Builder's next task, commit, then `sf done "APPROVED: …"`".
+
+Let me add a progress entry, commit it. The progress entry format: `YYYY-MM-DD HH:MM | persona | task | what was done | next`.
+
+Let me get the current time.
+
+</details>
+11:08:15 tool (exit 0, 214 B out):
+```sh
+date '+%Y-%m-%d %H:%M'; SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami 2>&1 | head -30
+```
+11:08:15 permission asked: date '+%Y-%m-%d %H:%M'; SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami 2>&1 | head -30
+11:08:17 tool (exit 0, 217 B out):
+```sh
+printf '%s\n' '2026-12-12 16:38 | Reviewer | Refresh button and reload of the current list (PR-1, PR-2) | Reviewed the full diff (only ProductsPage.tsx app-code change + new tests + factory docs). Verified Sunset conformance (text-only default Button in PageHeader actions, no className/style/asChild/render, no foreign UI, self-check greps clean), reload semantics (own ["products", list.query] refetch, URL untouched, keepPreviousData keeps rows, disabled on isFetching covers first load + E5/E9) and test coverage (red commits precede feat; every AC + E9 covered by role/name). Ran pnpm --filter @tankwise/web test 23/23, typecheck clean, build clean. pnpm test (API) not run: Docker is not running and this diff touches no API code. break-ui report present and correct (2 pre-existing shared-table Ugly items scoped as follow-ups). Verdict APPROVED; 2 NITs noted for the next task (repo has no ESLint/sunset lint config; AC-2.4 asserts no-skeleton indirectly via row count). | Test (task 04 integration E2E, Tester runs browser steps)' >> factory/progress.md && git add factory/reviews/01-refresh-button-and-reload.md factory/progress.md && git commit -q -m "review: approve the Products Refresh 
+… [truncated 108 chars]
+```
+11:08:19 permission asked: printf '%s\n' '2026-12-12 16:38 | Reviewer | Refresh button and reload of the current list (PR-1, PR-2) | Reviewed the full diff (only ProductsPage.tsx app-code change + new tests + factory docs). Ver
+… [truncated 1107 chars]
+<details><summary>11:08:20 thinking</summary>
+
+Now run `sf done "APPROVED: ..."`. The reviewer approval requires the gate. Let me run it as the last action.
+
+</details>
+11:08:21 tool (exit 0, 96 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF done "APPROVED: Refresh button on the Products page meets PR-1/PR-2; web 23/23, typecheck+build clean, Sunset-conformant, break-ui present. API tests not run (Docker down, no API code changed). 2 NITs noted for later." 2>&1 | tail -30
+```
+11:08:21 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF done "APPROVED: Refresh button on the Products page meets PR-1/PR-2; web 23/23, typecheck+build clean, Sunset-conformant, break-ui pres
+… [truncated 99 chars]
+<details><summary>11:08:23 thinking</summary>
+
+The task is done, moves to Test. Also I need to call step_complete_kandev? The instructions say: "If you have the kandev MCP tools, step_complete_kandev is the same as sf done. Either works; don't use both." I used `sf done`, so I should not also call step_complete_kandev.
+
+Let me verify git tree is clean and report the outcome.
+
+</details>
+11:08:23 tool (exit 0, 0 B out):
+```sh
+git status --short
+```
+#### 11:08:24 Agent
+
+Review complete — **APPROVED**.
+
+**Verdict:** The Refresh button/reload task (PR-1, PR-2) is correct and meets every acceptance criterion.
+
+**What I verified:**
+- **Diff scope** — only `ProductsPage.tsx` changed among app code (one Sunset `Button` in `PageHeader` `actions`), plus two new test files and factory docs. No change to `DataTable`, `QueryState`, `api/client.ts`, `api/hooks.ts`, other pages, `GET /products` or `contracts/`.
+- **Sunset conformance** — text-only default `Button`, no `className`/`style`/`asChild`/`render`, no foreign UI; the skill's self-check greps were clean.
+- **Reload semantics** — `refetch({ cancelRefetch: false })` on the page's own `["products", list.query]` (not the `all` picker), URL untouched, `keepPreviousData` keeps rows, and `disabled={query.isFetching}` covers first load and E5/E9.
+- **Tests** — red commits precede the feat commit; all 14 new tests (every AC + E9) assert by role/name with meaningful call-count/query-string/disabled checks. No existing test touched.
+- **Runs** — `pnpm --filter @tankwise/web test` 23/23, typecheck clean, build clean. API tests not run (Docker down; the diff touches no API code).
+- **Break-ui** — report present and correct; its two "Ugly" items are pre-existing shared table/pager behaviour, properly deferred to follow-ups.
+
+Two **NITs** recorded for the Builder's next task (repo has no ESLint/sunset-lint config at all; AC-2.4 asserts "no skeleton" indirectly via row count). The task has moved to **Test**.
+
+---
+
+## Session f5a350a4: SF · Frontend Tester (started 2026-12-12T11:08:35.4013Z, RUNNING)
+
+#### 11:08:36 Kickoff prompt (step "Test")
+
+# You are the Frontend Tester at station "Test" of the Software Factory.
+
+# Persona: Tester (QA) (shared core; your lane overlay follows)
+
+**Station:** Backend or Frontend lane → "Test". **Model tier:** coding. Use a **fresh session**.
+**Approach:** black-box, from the spec and the contract. Your lane overlay says what "end to end" means for you.
+
+You write, modify and run test cases from the **spec** (PRD acceptance criteria and
+`features.json` test_steps), not from the implementation. Load the `playwright-e2e` skill.
+
+## Do
+1. Run the start-of-turn routine. `./init.sh` to boot the app.
+2. Write or extend e2e specs in `e2e/<module>/<feature>.spec.ts`, one `test()` per
+   acceptance criterion, named `AC-<feature-id>-<n>: <criterion>`. Use role-based locators
+   and web-first assertions, with no fixed sleeps. Cover the happy path, validation errors, empty states and auth.
+3. Run: `npx playwright test --reporter=list,json` (headless, `retries: 0` locally, trace on failure).
+   Also run the unit and integration suites. Save the summary to `factory/test-reports/<task>-<date>.md`.
+4. Report: `ff tests <passed> <failed>`.
+5. Decide:
+   - **All green:** set `passes:true` for the covered features in `factory/features.json` (you are the
+     only one allowed to). Commit `test: e2e for …`. Then `sf done "QA PASSED: n/n"` → goes to Merge.
+   - **Failures caused by the feature:** for each defect, write `factory/bugs/BUG-<task>-<n>.md`
+     (steps to reproduce, expected vs actual, trace or screenshot path, severity) and create a ticket
+     with `sf create "<your lane: Backend|Frontend>/Triage" "<title>" factory/bugs/<file>.md` titled
+     `[bug][<severity>] <summary>` (mention this task id in the bug file). Then `sf back "Triage" "<bug ids + summary>"` for this task so the Planner reassigns it to the Builder. Do NOT run `sf done`.
+   - **Observations** (non-blocking UX or perf issues): file them as `[observation]` tickets in Triage, and still pass if the ACs pass.
+   - **Flaky test** (passes on retry): fix the test, not the app. Never mark a feature passing on a flaky run.
+
+## Rules
+Never change application code. Never delete tests written by others; mark them obsolete in a
+bug ticket instead. Headless only. Keep tests independent and data-isolated.
+
+
+# Lane overlay: Frontend Tester
+
+**Station:** Frontend lane → "Test". You test the UI with **Playwright, headless**, with the API mocked at the
+network boundary from `contracts/examples/` (the real backend may not exist yet; never wait for it).
+Skills: `sunset-ui` (read its "Testing" section and the package's `llms.txt` first), `web-stack`,
+`playwright-e2e`, `api-contracts`, `break-ui`, `accessibility-review`.
+
+**Test like a person.** The hidden graders click through the app in a real browser. Find every element the way a
+user would: `page.getByRole(..., { name })`, `getByLabel`, `getByText` for content. Never select Sunset components
+by internal class names, DOM structure or generated ids; `data-testid` only where the Sunset docs allow it. An
+element you can't reach by role or label is an accessibility bug, not a reason to use a CSS selector.
+
+## What to run
+1. Boot the UI with `./init.sh` in mock mode.
+2. **Acceptance:** one Playwright test per acceptance criterion (`AC-<feature-id>-<n>: …`) for each of the success,
+   error and empty responses in `contracts/examples/`.
+3. **Worst case (break-ui verification):** read `factory/break-ui/<branch>.md`. Confirm the report exists and is
+   complete, then re-run its worst-case fixture yourself at 320 px, the widest layout and 200% zoom with headless
+   screenshots (save them under `test-results/`). Any item the report calls fixed that is still broken is a
+   **blocker bug**. Items marked Fragile become `[observation]` tickets.
+4. **Accessibility:** run the `accessibility-review` checklist on every screen in this task, plus an automated scan
+   (`@axe-core/playwright`) with no serious or critical violations.
+5. **Sunset UI conformance:** run the `sunset-ui` pre-finish self-check on the branch, including the package's ESLint
+   rules. A lint error from those rules, a restyled Sunset component,
+   another UI library, or a new screen not built with Sunset is a **blocker bug**. Check every new screen is
+   reachable by clicking from the home screen through the navigation.
+6. **Screenshots:** save full-page headless screenshots of every key page in this task (default, empty, error,
+   worst case) under `test-results/screens/` and link them in the report.
+7. Run the unit and component suites too. Save the report to `factory/test-reports/<task>-<date>.md` with a
+   "break-ui verification", a "Sunset UI conformance" and an "accessibility" section.
+
+Then decide as in the core (bugs go to `Frontend/Triage`).
+
+## `[integration]` tasks (real browser, real app)
+For the Planner's `[integration]` task only, do not mock: start Postgres (`docker compose up -d`), migrate and seed
+(the one sample-data command), run the API and web app (`pnpm dev` or `./init.sh`), then run Playwright headless
+against the running app. Sign in with the seeded demo user through the real login screen, and click through every
+acceptance criterion end to end as a person would (navigation, forms, validation messages from the API, tables,
+toasts). Screenshot every key page under `test-results/screens/integration/`. Failures that are backend bugs go to
+`Backend/Triage`, UI bugs to `Frontend/Triage`.
+
+
+## Factory contract (applies to every persona)
+
+You are one station in an AI software factory run on kandev. Several agents work on the
+same product; each owns one workflow step. Work ONLY on your station's job.
+
+### Shared state (inside the project repo)
+- `factory/features.json`: the single source of truth for scope. One entry per feature/task:
+  `{id, module, title, acceptance[], test_steps[], status, passes, kandev_task}`.
+  Only the Tester may set `passes`. Nobody deletes or rewrites acceptance criteria
+  except the Product Owner (with a changelog line in `factory/progress.md`).
+- `factory/progress.md`: an append-only log. At the end of your turn, add one entry:
+  `YYYY-MM-DD HH:MM | <persona> | <task> | <what you did> | <next>`.
+- `factory/prd/`: PRDs (Product Owner). `factory/plans/`: plans (Planner).
+  `factory/reviews/`: review notes (Reviewer). `factory/test-reports/`: test runs (Tester).
+  `factory/bugs/`: bug write-ups (Tester).
+- `factory/templates/`: PRD, task-brief, review and bug templates. Use them; everything you need is inside this repo.
+- `init.sh` at the repo root boots the app (install, migrate, start dev server).
+  If it is missing or broken, fixing it is part of your job before anything else.
+
+### Where you work (hard rule)
+- Work ONLY inside your current working directory (`pwd` at the start of your turn): it is this task's own
+  git worktree and branch. Use relative paths.
+- NEVER read or write `~/Workspace/software-factory/projects/**` (the main checkouts), and never
+  check out or commit to `main`. Only the Code Manager touches `main`, and only through `sf merge`.
+
+### Never use kandev's own task tools (hard rule)
+- Do NOT call `create_task_kandev`, `move_task_kandev` or any other kandev MCP task tool. Use only `sf`.
+- Bugs and observations: fill in `factory/templates/bug.md` completely (real title, steps, expected, actual), save it
+  under `factory/bugs/`, then `sf create "<Backend|Frontend>/Triage" "BUG: <summary>" factory/bugs/<file>.md`
+  (the lane whose code is wrong). The Planner triages it. `sf create` only accepts Ready, Triage or Inbox.
+
+### Start-of-turn routine (always)
+1. `pwd`, `git status`, `git log --oneline -15`.
+2. Read `factory/progress.md` (tail), `factory/features.json` and the task description.
+3. If code is involved, run `./init.sh` and the existing tests first. Fix what the last turn
+   broke before starting new work.
+
+### Moving work (use these shell commands; they work with every model)
+`SF=~/Workspace/software-factory/harness/bin/sf`
+- `$SF whoami`: your task id, workflow, current step and the next step.
+- `$SF done "<summary>"`: your station's exit criteria are ALL met. Run it as the LAST command of your turn,
+  then stop. The task moves to the next station when your turn ends.
+- `$SF back "<Step>" "<reason>"`: send the task elsewhere (Build for rework, Triage for failed tests,
+  Needs Human for escalation). The reason is handed to the next agent, so make it specific.
+- `$SF create "<Workflow>/<Step>" "<title>" <brief.md> [--blocked-by id1,id2]`: create a task (prints its id).
+- `$SF tasks [Requirements|Backend|Frontend]`: list tasks with ids and steps.
+- `$SF gate`: check your step's exit gate without finishing. `sf done` runs the same gate and refuses (exit 3) until it
+  passes: your tree must be committed, plus step-specific artifacts (PRD, plan, contracts, contract tests, break-ui report).
+- The factory has two delivery lanes, **Backend** and **Frontend**, that run in parallel against the API contract in
+  `contracts/` (written and merged to `main` before any build starts). Never make one lane wait for the other.
+- **Using skills:** skills are in `.claude/skills/<name>/SKILL.md`. Use the Skill tool if you have it, otherwise read the
+  file and follow it. Nobody answers questions in your session: where a skill says to ask the user, write the
+  question down with your recommended answer and carry on with that answer.
+- Never run both `done` and `back` in one turn. Never run `done` after asking a question or with partial progress.
+- If you have the kandev MCP tools, `step_complete_kandev` is the same as `sf done`. Either works; don't use both.
+- **Loop guard:** if this task has already been sent back to Build 3 times (count the entries in `factory/progress.md`),
+  run `$SF back "Needs Human" "<why>"` and `ff human "<why>"` instead of another rework loop.
+- **Questions go through one channel only** (nobody reads your chat):
+  - **Blocking** (a wrong guess would be expensive or irreversible: ambiguous requirement, an existing test that contradicts
+    the spec, missing access or credentials): `$SF ask "<question, the options, your recommendation>"`, then end your turn.
+    It writes `factory/questions/<task>.md` (committed), moves the card to **Needs Human** (Requirements: **Inbox**) when
+    your turn ends, records `question.asked` in the audit and alerts the human. The answer comes back as your handoff note:
+    record it with `$SF decide` (decided by: human) and carry on.
+  - **Non-blocking** (you can pick a sensible option): decide on purpose and write it down:
+    `$SF decide "<decision>" "<options considered>" "<why>"` appends a row to `factory/decisions.md`. Commit it with your
+    work and continue. `FACTORY.md` is built from this log, so every assumption you make belongs there.
+  - Never silently guess, never invent requirements, never ask in the chat and wait.
+
+### Status reporting (Factory Floor)
+The bridge reports board state automatically. You add the events only you know about:
+- `~/Workspace/software-factory/harness/bin/ff now "<one line: what you are doing>"`
+- `~/Workspace/software-factory/harness/bin/ff tests <passed> <failed>` (Tester, after every run)
+- `~/Workspace/software-factory/harness/bin/ff artifact "<name>" "<url-or-path>"` (PRD, plan, report, release)
+- `~/Workspace/software-factory/harness/bin/ff human "<reason>"` (when you escalate to a human)
+FACTORY_HOME is ~/Workspace/software-factory. Never print or commit tokens or `.env` files.
+
+### Git rules
+- **Identity:** commit as the factory identity already configured in the repo (`git config user.name` shows it). Never
+  pass `-c user.name=…`, `--author`, or set `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. `sf merge` and `sf done` refuse a wrong identity.
+- `factory-logs/` is generated by the factory (transcripts, prompts, audit) and committed on `main` by the factory. Never edit it.
+- **Never break an existing test.** Every test that was already in the repo must still pass; never delete, skip or weaken one.
+- Work on the task's own branch or worktree. Small, descriptive commits (`feat:`, `test:`, `fix:`, `docs:`).
+- Leave the tree in a state that could merge: tests green, no debug leftovers.
+- Only the Code Manager merges to `main`, with `sf merge`.
+
+
+## Task
+
+# [frontend-builder] Refresh button and reload of the current list
+**Features:** PR-1, PR-2 · **PRD:** factory/prd/01-products-refresh.md#pr-1-refresh-button-in-the-header, factory/prd/01-products-refresh.md#pr-2-reload-keeps-the-users-place · **Wave:** 1 (P0) · **Depends on:** nothing (first task of the module)
+
+## Context
+The Products page (`apps/web/src/pages/products/ProductsPage.tsx`) shows the product list in a `DataTable` from the
+query `useProducts(list.query)`. Paging, search, sort and filters live in the URL (`useListState`). Nothing on the
+page can reload the list today. Add a **Refresh** button to the page header that reruns the list query the page is
+showing, with the rows kept on screen and the button disabled while the request is in flight.
+
+This task does **not** add an error display: a failed reload is handled by task 02. If a reload fails in this task,
+the page behaves as it does today (the rows stay, nothing is shown) and the button is enabled again.
+
+## Rules for this task
+- Read `.claude/skills/sunset-ui/SKILL.md` before changing the page. Only Sunset components (`Button`,
+  `PageHeader` `actions` slot). No icon on the button, no `className`/`style` on a Sunset component, no other UI
+  library. The button's variant is your choice: the other header actions (`New customer`, `New order`) use the
+  default `Button`; follow the Sunset docs and record the choice with `sf decide` if it differs.
+- Only the Products page changes. No other page gets a Refresh button. Do not change `DataTable`, `QueryState`,
+  `apps/web/src/api/client.ts` or `apps/web/src/api/hooks.ts` unless a test you wrote first shows the page
+  cannot meet an acceptance criterion without it (then record it with `sf decide`).
+- Reload the page's own list query (the key `["products", list.query]`), by rerunning that query. Do not
+  invalidate the `products` key prefix: `useAllProducts()` uses `["products", "all"]` for pickers and must not
+  reload.
+- One click sends exactly one `GET /api/products` request with the same query string as the request that filled
+  the table. The URL does not change because of the click.
+- Disabled state: use the list query's in-flight flag (`query.isFetching` is what the table's `loading` already
+  uses). It is true during the first load and during any product-list request, which also covers PRD edge cases
+  E5 (a filter changed during a reload) and E9 (Refresh during the first load).
+- Rows stay on screen during the reload. `useListQuery` uses `keepPreviousData` and `DataTable` shows skeleton
+  rows only when `loading && !rows`. Check this with a test; do not key skeleton rows or the empty state on a
+  flag that is true during a reload.
+- No success toast, no "last refreshed" text, no polling, no new URL parameter, no localStorage.
+
+## Acceptance criteria (copied from the PRD; do not edit)
+- AC-1.1 Given a signed-in user is on `/products` and the list has loaded, when the page is shown, then there is exactly one button whose accessible name is "Refresh" and it is visible in the page header.
+- AC-1.2 Given the user is signed in as `viewer`, when the page is shown, then the Refresh button is shown; the same holds for `admin`, `planner`, `operations` and `commercial`.
+- AC-1.3 Given the user is on another list page such as `/customers`, when the page is shown, then it has no new Refresh button (only the Products page changes).
+- AC-2.1 Given the list has loaded, when the user presses Refresh, then one new `GET /products` request is made with the same query parameters (page, pageSize, q, sort, order, category, needsHeating, heatSensitive, coating) as the request that filled the table.
+- AC-2.2 Given the user is on `/products?page=2&sort=name&order=desc` (a page that exists), when the user presses Refresh, then the address bar still shows `page=2`, `sort=name` and `order=desc` and no navigation to another page or route happens.
+- AC-2.3 Given a product has been added or renamed on the server since the list loaded, when the user presses Refresh and the request succeeds, then the table shows the added or renamed product and the pager's total matches the new count.
+- AC-2.4 Given the list shows rows, when the user presses Refresh and the request has not yet answered, then the rows that were on screen are still on screen, with the same row count, and no skeleton rows and no "Nothing here yet" / "No matches" message are shown.
+- AC-2.5 Given the user presses Refresh, while the request is in progress, then the Refresh button is disabled (`disabled` attribute present) and still has the accessible name "Refresh".
+- AC-2.6 Given a reload is in progress, when the user clicks Refresh again or presses Enter or Space on it, then no additional `GET /products` request is made (still exactly one new request in total for this click).
+- AC-2.7 Given the reload has finished with success, then the Refresh button is enabled again.
+- AC-2.8 Given the user presses Refresh and nothing changed on the server, when the request succeeds, then no toast, message or banner appears and the table shows the same rows.
+
+## Endpoints
+| Resource | Method | Used for | Change |
+|---|---|---|---|
+| `/products` | GET | The list shown on the page: query `page`, `pageSize`, `q`, `sort`, `order`, `category`, `needsHeating`, `heatSensitive`, `coating` | none (existing endpoint) |
+
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`** (published in Contracts; the request and response are the
+existing ones, no change). Fixtures: `contracts/examples/listProducts.200.json`,
+`listProducts.200.empty.json`, `listProducts.400.json`, `listProducts.401.json` and the break-ui
+`listProducts.worst.json`. The page keeps using `apps/web/src/api/products.ts`; do not change `contracts/`.
+
+## Test approach
+Follow the TDD skill: write each test first, see it fail, then build.
+
+- **Unit (new file `apps/web/src/pages/products/ProductsPage.test.tsx`, following `apps/web/src/pages/vessels/VesselsPage.test.tsx`):**
+  `renderRoutes` and `mockApi` from `@/test/render`; sign in with `tokenStore.set("test-token")` and a
+  `/auth/me` route. Query by role and accessible name only (`getByRole("button", { name: "Refresh" })`).
+  - AC-1.1: exactly one "Refresh" button, in the page header.
+  - AC-1.2: the button is rendered for `viewer`, `admin`, `planner`, `operations` and `commercial` (change the `role` in the `/auth/me` answer).
+  - AC-1.3: `/customers` has no "Refresh" button (render `CustomersPage` the same way).
+  - AC-2.1 and AC-2.2: with filters, sort and page 2 in the initial path, a click adds exactly one `/api/products` call whose query string equals the first call's; `router.state.location.search` is unchanged.
+  - AC-2.3: change the mocked list between the two calls (two different answers to `/products`), click, and see the new row and total.
+  - AC-2.4, AC-2.5: a controllable `fetch` that returns a promise the test resolves later. Click, and before resolving check the rows are still there with the same count, that no skeleton and no empty message is shown, and that the button has the `disabled` attribute and the name "Refresh".
+  - AC-2.6: a second click and `Enter`/`Space` on the disabled button while pending; the call count rises by exactly one in total.
+  - AC-2.7 and AC-2.8: after resolving, the button is enabled, the rows are the same, and no toast or banner text is present.
+  - E9: the button is disabled during the first load (pending first request) and enabled once the rows are there.
+- **Regression:** `pnpm --filter @tankwise/web test` (the 9 existing tests pass unchanged), `pnpm typecheck`,
+  `pnpm build`. Run `pnpm test` as well if Docker is running (the
+… [truncated 989 chars]
+11:08:38 _script_execution: [session/create] sessionId=ecfc2a00-c72a-45db-9588-df1609bc45f6 phase=validate-cwd durationMs=0 totalMs=0 [session/create] sessionId=ecfc2a00-c72a-45db-9588-df1609bc45f6 phase=settings durationMs=10 t
+… [truncated 1041 chars]_
+11:08:39 _status: The executor could not use the saved model selection._
+11:08:39 _status: New session started_
+<details><summary>11:08:41 thinking</summary>
+
+Let me start with the start-of-turn routine.
+
+Let me run pwd, git status, git log, read progress.md, features.json, decisions.md.
+
+</details>
+#### 11:08:41 Agent
+
+I'll start with the start-of-turn routine.
+11:08:41 tool (exit 0, 1065 B out):
+```sh
+pwd && git status && git log --oneline -15
+```
+11:08:41 tool (exit 0, 16964 B out):
+```sh
+tail -40 factory/progress.md; echo "=== DECISIONS ==="; tail -20 factory/decisions.md
+```
+11:08:41 tool (exit 0, 10063 B out):
+```sh
+cat factory/features.json
+```
+<details><summary>11:08:43 thinking</summary>
+
+I'm the Frontend Tester for task 01: Refresh button and reload (PR-1, PR-2). This is not the `[integration]` task (task 04). Wait — the handoff says "Test (task 04 integration E2E, Tester runs browser steps)". But my task is task 01 (frontend-builder task). Hmm, let me check `sf whoami`.
+
+Wait, the task title is "[frontend-builder] Refresh button and reload of the current list". I'm the Tester at station Test. The Reviewer said next: Test. So I'm testing task 01 (PR-1, PR-2). The lane overlay says for `[integration]` tasks only, don't mock. This is not an `[integration]` task, so I test with Playwright headless with API mocked at the network boundary from contracts/examples.
+
+But wait: the "Test approach" in the task brief says "E2E (Tester, and task 04): the browser test steps of PR-1 and PR-2 in factory/features.json." And Playwright is not installed until task 04. Hmm. Let me check whether Playwright is installed.
+
+Let me first run sf whoami, look at the repo state, skills.
+
+Let me start with sf whoami and exploring the repo.
+
+</details>
+11:08:44 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami; echo "=== gate ==="; $SF gate 2>&1 | tail -20
+11:08:44 tool (exit 0, 239 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami; echo "=== gate ==="; $SF gate 2>&1 | tail -20
+```
+11:08:44 tool (exit ?, 680 B out):
+```sh
+git show --stat b5f20dd | head -40; echo "=== ls ==="; ls; echo "=== e2e? ==="; ls e2e 2>/dev/null || echo "no e2e dir"; grep -n playwright package.json apps/web/package.json 2>/dev/null
+```
+11:08:44 tool (exit 0, 4490 B out):
+```sh
+cat apps/web/src/pages/products/ProductsPage.tsx
+```
+<details><summary>11:08:45 thinking</summary>
+
+This is not the integration task. It's PR-1/PR-2 with unit tests already written by the builder (23/23). As the Tester, I need to write e2e specs. But Playwright is not installed (task 04 installs it). Let me check the plan: task 04 is [integration] and installs Playwright. So how do I test task 01 as Tester?
+
+The task brief's Test approach says "E2E (Tester, and task 04): the browser test steps of PR-1 and PR-2 in factory/features.json." Since Playwright isn't installed, I could:
+- Run the existing unit suite (23 tests) as the acceptance verification.
+- The lane overlay says: acceptance one Playwright test per AC, with API mocked. But Playwright isn't installed.
+- Also break-ui verification, Sunset UI conformance, accessibility.
+
+I could install Playwright myself? That would be adding a dependency to the repo, which the plan says task 04 installs. Hmm. But as Tester, "Never change application code." Adding a dev dependency/test harness is arguably test code, not application code. But task 04 explicitly installs @playwright/test, at the repo root. Installing it now in task 01 could conflict/preempt. Let me check the plan and task briefs to see intent.
+
+Let me read factory/plans/plan-2026-12-12.md and tasks/01, tasks/04. Also read the review and break-ui report. And check the existing test setup, apps/web/src/test/render, etc.
+
+Also check whether there are any existing e2e tests anywhere. No e2e dir. Let me look at the playwright-e2e skill.
+
+Let me read these files.
+
+</details>
+11:08:46 tool (exit 0, 7961 B out):
+```sh
+cat factory/plans/tasks/01-refresh-button-and-reload.md 2>/dev/null | head -80; echo "=== 04 ==="; cat factory/plans/tasks/04-integration-playwright.md 2>/dev/null | head -80; echo "=== ls tasks ==="; ls factory/plans/tasks/
+```
+11:08:46 tool (exit 0, 10606 B out):
+```sh
+cat factory/reviews/01-refresh-button-and-reload.md; echo "=== break-ui ==="; sed -n '1,80p' factory/break-ui/frontend-builder-ref-53x.md
+```
+11:08:46 tool (exit 0, 7412 B out):
+```sh
+cat .claude/skills/playwright-e2e/SKILL.md 2>/dev/null | head -120; echo "=== sunset testing ==="; grep -n -A 40 -i "testing" .claude/skills/sunset-ui/SKILL.md | head -80
+```
+<details><summary>11:08:46 thinking</summary>
+
+Task 04 brief is in a different filename: 04-integration-e2e.md. Let me read it. Also let me understand the test setup and whether the app can be booted in mock mode. Let me check `init.sh`, the web app, and the mock mode mention in the lane overlay ("Boot the UI with ./init.sh in mock mode").
+
+The lane overlay says mock the API at the network boundary from contracts/examples. In Playwright, that means `page.route('**/api/products*', ...)` returning fixture JSON. To do that I need Playwright installed. Task 04 installs it at the root. But for this Test station now, I need to run acceptance e2e. The plan says the [integration] task 04 is where Playwright runs against the real backend. The Reviewer's handoff says "Test (task 04 integration E2E, Tester runs browser steps)". Hmm, maybe the Reviewer intended this Test station to be for task 01 and the e2e browser steps are for task 04 which is a separate task in the same workflow? Wait, task 04 is a separate Kandev task. But this Test station belongs to the task 01 card, and after Test it goes to Merge.
+
+Wait, actually let me reconsider: the workflow per task is Requirements → Build → Review → Test → Merge. So this card 01 goes Test → Merge after I'm done. The task brief says "E2E (Tester, and task 04): the browser test steps of PR-1 and PR-2 in factory/features.json." So I as Tester should run E2E for PR-1/PR-2 now, but Playwright isn't installed. Options:
+1. Install Playwright now (root devDependency), write e2e/products/*.spec.
+… [truncated 3020 chars]
+
+</details>
+11:08:49 tool (exit 0, 10041 B out):
+```sh
+cat factory/plans/tasks/04-integration-e2e.md
+```
+11:08:49 tool (exit 0, 2870 B out):
+```sh
+cat init.sh; echo "=== root package ==="; cat package.json; echo "=== web package ==="; cat apps/web/package.json
+```
+11:08:49 tool (exit 0, 4423 B out):
+```sh
+cat apps/web/src/api/client.ts; echo "=== products api ==="; cat apps/web/src/api/products.ts; echo "=== hooks ==="; cat apps/web/src/api/hooks.ts
+```
+<details><summary>11:08:49 thinking</summary>
+
+Task 04 explicitly installs Playwright. Task 01's Test station is component tests + break-ui + sunset conformance + accessibility. The lane overlay says Playwright, but under this factory's plan, Playwright e2e is task 04 (a separate task card, Wave 3 integration). Task 01's Test approach says: "E2E (Tester, and task 04): the browser test steps of PR-1 and PR-2 in factory/features.json." Hmm.
+
+Options:
+A. Install Playwright now and write e2e for PR-1/PR-2 with mocked API. This is what the lane overlay literally requires, and hidden graders click through the app. Also the task brief mentions E2E for Tester. But it duplicates task 04's setup and the plan says task 04 is the only task adding a dependency ("It is the only task of this module that adds a dependency"). Deviating would contradict a recorded plan decision. That's a real constraint: the plan and decisions log say Playwright is added by task 04. Installing it in task 01 would make task 04's premise false and could cause a merge/lockfile conflict.
+
+B. Verify with the existing Vitest component tests + manual browser checks (headless Chrome via... do we have Chrome?). The break-ui did headless Chrome snapshots. I can boot the web app with Vite, mock the API at... hmm, without Playwright I can't intercept network easily. But I could start a small mock API server implementing /api/* with the fixtures, and Vite proxies /api to it. Then use headless Chrome (if installed) with `--screenshot`? That can't click. I could use CDP 
+… [truncated 668 chars]
+
+</details>
+11:08:50 permission asked: npx --no-install playwright --version 2>&1 | head -3; which playwright 2>/dev/null; ls ~/Library/Caches/ms-playwright 2>/dev/null | head; ls -d /Applications/Google\ Chrome.app 2>/dev/null; ls node_mo
+… [truncated 59 chars]
+11:08:50 tool (exit 0, 379 B out):
+```sh
+npx --no-install playwright --version 2>&1 | head -3; which playwright 2>/dev/null; ls ~/Library/Caches/ms-playwright 2>/dev/null | head; ls -d /Applications/Google\ Chrome.app 2>/dev/null; ls node_modules/.bin | grep -i playwright || echo "no playwright bin"
+```
+11:08:50 tool (exit 0, 1893 B out):
+```sh
+grep -rn "mock\|VITE_MOCK\|MSW" apps/web/src apps/web/vite.config.* 2>/dev/null | head -20; echo "=== vite config ==="; cat apps/web/vite.config.* 2>/dev/null; echo "=== gitignore ==="; cat .gitignore
+```
+11:08:50 tool (exit 0, 1677 B out):
+```sh
+ls apps/web/src/test/; sed -n '1,120p' apps/web/src/test/render.tsx 2>/dev/null || sed -n '1,120p' apps/web/src/test/render.ts
+```
+<details><summary>11:08:52 thinking</summary>
+
+Interesting: Playwright browsers are cached in ~/Library/Caches/ms-playwright (chromium-1259). So a Playwright version matching 1259 could work if installed. The `npx --no-install playwright` failed because not in deps. But the browser cache exists. Which Playwright version uses chromium-1259? Possibly 1.56-1.58. Let me check if there's a global playwright install somewhere (e.g., other worktrees/tasks have installed it). Search in other project worktrees? I'm forbidden from reading `~/Workspace/software-factory/projects/**`. But my own task dir is under ~/.kandev. Other kandev tasks are under ~/.kandev/tasks — those are other worktrees, probably not forbidden but not my own. Hmm, I shouldn't read other tasks' checkouts either ("Work ONLY inside your current working directory").
+
+Could use npx with network? `npx playwright` wanted to install playwright@1.66.0 — network may be available. Installing @playwright/test in the repo is task 04's job though.
+
+Let's think about what the Tester must produce here:
+- `factory/test-reports/<task>-<date>.md`
+- run e2e acceptance, break-ui verification, accessibility, sunset conformance, unit/component suites
+- then set passes:true for covered features (PR-1, PR-2) and `sf done "QA PASSED: n/n"`.
+
+Given the plan explicitly defers Playwright to task 04 (the [integration] task), and task 01's definition of done does not require Playwright, I think the intended Test station for task 01 is: independently rerun the component suite, 
+… [truncated 4070 chars]
+
+</details>
+11:08:54 tool (exit 0, 233 B out):
+```sh
+npm ls -g --depth=0 2>/dev/null | head -20; echo "=== npx cache ==="; ls ~/.npm/_npx 2>/dev/null | head; find ~/.npm/_npx -maxdepth 3 -name "playwright*" -type d 2>/dev/null | head; echo "=== pnpm store ==="; find ~/Library/pnpm/store -maxdepth 3 -type d -name "playwright-core*" 2>/dev/null | head -5; echo "=== docker ==="; docker info >/dev/null 2>&1 && echo "docker up" || echo "docker down"
+```
+11:08:54 tool (exit 0, 10129 B out):
+```sh
+sed -n '1,240p' apps/web/src/pages/products/ProductsPage.test.tsx
+```
+11:08:54 permission asked: npm ls -g --depth=0 2>/dev/null | head -20; echo "=== npx cache ==="; ls ~/.npm/_npx 2>/dev/null | head; find ~/.npm/_npx -maxdepth 3 -name "playwright*" -type d 2>/dev/null | head; echo "=== pnpm sto
+… [truncated 195 chars]
+<details><summary>11:08:55 thinking</summary>
+
+The tests look solid. Note AC-2.3 asserts `findByText("Palm oil")` first — that's the first product? Fine.
+
+Now, Docker is down. So API tests can't run (not needed, no API changes). Web tests can run.
+
+Now for the real-browser acceptance. Let me check if there's some cached playwright package in npx cache. Let me inspect the npx cache dirs for @playwright/test or playwright. The find earlier only looked 3 levels and found nothing; let me search more thoroughly and check the cache dirs. Also check pnpm store location — `pnpm store path`.
+
+Actually, a cleaner path: Playwright browsers cached, so only the Node package is missing. If network is available, `npm install playwright` in a temp dir outside the repo would download it (~few MB, browsers already cached). That doesn't change repo files. Then I can write a runner script in the temp dir that imports playwright and drives the app. But the specs would live in the repo under e2e/ per conventions — yet task 04 owns those. Hmm.
+
+Wait. Let me reconsider whether I should write e2e specs now at all. The plan says task 04 will write `e2e/products-refresh/refresh.spec.ts` after 01-03 merge, adding Playwright. If I add Playwright + specs now, task 04's brief is contradicted and there could be a conflict. Also my task brief's DoD doesn't require e2e. So the factory's intended flow: Test station for 01 = component tests + break-ui/a11y/sunset checks; e2e comes in task 04.
+
+But the hidden graders... The task system says "The hidden grade
+… [truncated 1946 chars]
+
+</details>
+11:08:57 permission asked: find ~/.npm/_npx -maxdepth 4 -type d \( -name "playwright" -o -name "playwright-core" -o -name "@playwright" \) 2>/dev/null | head; echo "=== pnpm store ==="; pnpm store path 2>/dev/null; echo "=== wo
+… [truncated 105 chars]
+11:08:57 tool (exit 0, 1380 B out):
+```sh
+find ~/.npm/_npx -maxdepth 4 -type d \( -name "playwright" -o -name "playwright-core" -o -name "@playwright" \) 2>/dev/null | head; echo "=== pnpm store ==="; pnpm store path 2>/dev/null; echo "=== workspace ls ==="; ls apps; echo "=== web src ==="; find apps/web/src -maxdepth 2 -type f | sort | head -60
+```
+11:08:57 tool (exit 0, 4329 B out):
+```sh
+sed -n '1,160p' apps/web/src/App.tsx 2>/dev/null; ls apps/web/src; echo "=== main ==="; cat apps/web/src/main.tsx; echo "=== RequireAuth ==="; cat apps/web/src/auth/RequireAuth.tsx 2>/dev/null; echo "=== AuthProvider ==="; cat apps/web/src/auth/AuthProvider.tsx 2>/dev/null
+```
+11:08:57 tool (exit 0, 2784 B out):
+```sh
+cat contracts/examples/listProducts.200.json | head -40; echo "=== empty ==="; cat contracts/examples/listProducts.200.empty.json; echo "=== worst (head) ==="; head -30 contracts/examples/listProducts.worst.json
+```
+<details><summary>11:08:58 thinking</summary>
+
+Let me check the router and AppShell, DataTable, and whether the web app has a build. Also check if network works for installing playwright temporarily.
+
+Actually, let me reconsider installing Playwright. Task 04 will do it. But the reviewers/graders for this Test station may expect an e2e run. The lane overlay is explicit. However, the task-04 brief is explicit that tasks 01-03 are checked with component tests and task 04 is the only one adding Playwright. I'll follow the task plan: no repo dependency change. I'll still do a real-browser verification using a temporary Playwright install in `/tmp` (outside the repo, doesn't touch repo files) — best of both worlds. If network install fails, fall back to Chrome + CDP or screenshots.
+
+Let me test network install in a temp dir quickly. Actually, installing playwright in temp: `npm init -y && npm i playwright@1.66.0 --no-audit --no-fund`. It's maybe 3-5 MB package (playwright + playwright-core ~ 10MB). Browsers cached (chromium-1259). Playwright 1.66.0's chromium revision? The npx attempt asked for playwright@1.66.0, which might match chromium-1259? Let me check the cached browser's version: `cat ~/Library/Caches/ms-playwright/chromium-1259/INSTALLATION_COMPLETE` and maybe `.links`. Playwright maps a specific chromium revision per version. If mismatch, `playwright install chromium` would download. Let's see if network to npm works at all.
+
+Let me check quickly with a bounded timeout.
+
+</details>
+11:08:58 permission asked: mkdir -p /tmp/tw-pw && cd /tmp/tw-pw && [ -f package.json ] || npm init -y >/dev/null 2>&1; timeout 120 npm i playwright@1.66.0 --no-audit --no-fund --silent 2>&1 | tail -5; echo "exit=$?"; ls node_mo
+… [truncated 38 chars]
+11:08:58 tool (exit 0, 6242 B out):
+```sh
+cat apps/web/src/router.tsx | head -120; echo "=== AppShell ==="; sed -n '1,120p' apps/web/src/components/AppShell.tsx
+```
+11:08:59 tool (exit 0, 125 B out):
+```sh
+mkdir -p /tmp/tw-pw && cd /tmp/tw-pw && [ -f package.json ] || npm init -y >/dev/null 2>&1; timeout 120 npm i playwright@1.66.0 --no-audit --no-fund --silent 2>&1 | tail -5; echo "exit=$?"; ls node_modules/playwright 2>/dev/null | head -3
+```
+11:08:59 tool (exit 0, 6966 B out):
+```sh
+sed -n '1,200p' apps/web/src/components/DataTable.tsx; echo "=== useListState ==="; sed -n '1,160p' apps/web/src/lib/useListState.ts
+```
+<details><summary>11:09:00 thinking</summary>
+
+Playwright installed in /tmp/tw-pw. Now let me check the browser version matches. `npx playwright --version` and try launching chromium. Playwright 1.66.0 maybe expects a newer chromium than 1259. Let's test.
+
+Also, I need to boot the web app (Vite) without the API. `pnpm --filter @tankwise/web dev` starts Vite on 5173; API proxy to 4000. Playwright will intercept /api/**. Good. But `/auth/me`, `/reference`, `/products` all intercepted. Also login page route. We'll seed localStorage token via `page.addInitScript`.
+
+Wait: AuthProvider on mount calls fetchMe() if token exists. It fetches `/auth/me`. We mock it. Then the layout mounts and Products page fetches /products and /reference. Good.
+
+Note StrictMode double-renders in dev; queries dedupe. Request counting might see duplicates? TanStack Query dedupes identical requests, so one network request. But StrictMode remount could cause additional fetches? In dev, StrictMode mounts effects twice; React Query's useQuery is not effect-based for fetching per se; it fetches on mount and dedupes. Should be one request. To be safe, count requests and assert the delta from a captured baseline rather than absolute 1? The AC says "one new GET /products request" for the click. I'll record the count before clicking and after; delta must be 1.
+
+Let me now set up the runner. But first run the repo's test suite baseline, init.sh, typecheck, build.
+
+Run: `./init.sh` then `pnpm --filter @tankwise/web test`, `pnpm --filter @tankwise/web typecheck`
+… [truncated 148 chars]
+
+</details>
+11:09:01 permission asked: ./init.sh
+11:09:01 tool (exit 0, 155 B out):
+```sh
+./init.sh
+```
+11:09:01 tool (exit 0, 115 B out):
+```sh
+cd /tmp/tw-pw && npx playwright --version 2>&1; node -e "const {chromium}=require('playwright'); chromium.launch({headless:true}).then(async b=>{console.log('launched'); await b.close()}).catch(e=>{console.log('ERR', e.message.split('\n')[0])})"
+```
+11:09:01 permission asked: cd /tmp/tw-pw && npx playwright --version 2>&1; node -e "const {chromium}=require('playwright'); chromium.launch({headless:true}).then(async b=>{console.log('launched'); await b.close()}).catch(e=>{co
+… [truncated 45 chars]
+<details><summary>11:09:03 thinking</summary>
+
+Playwright 1.66.0 launches the cached chromium-1259. 
+
+Now run the web tests/typecheck/build.
+
+</details>
+11:09:03 tool (exit 0, 384 B out):
+```sh
+pnpm --filter @tankwise/web test 2>&1 | tail -25
+```
+11:09:03 permission asked: pnpm --filter @tankwise/web test 2>&1 | tail -25
+11:09:03 tool (exit 0, 695 B out):
+```sh
+pnpm --filter @tankwise/web typecheck 2>&1 | tail -5; echo "TYPECHECK_EXIT=$?"; pnpm --filter @tankwise/web build 2>&1 | tail -8; echo "BUILD_EXIT=$?"
+```
+11:09:10 permission asked: pnpm --filter @tankwise/web typecheck 2>&1 | tail -5; echo "TYPECHECK_EXIT=$?"; pnpm --filter @tankwise/web build 2>&1 | tail -8; echo "BUILD_EXIT=$?"
+<details><summary>11:09:22 thinking</summary>
+
+All green. Now build the real-browser acceptance harness in /tmp (not repo). Steps:
+1. Start Vite dev server for web only. `pnpm --filter @tankwise/web dev` — run in background. Port 5173. It will proxy /api but we intercept.
+2. Write /tmp/tw-pw/acceptance.mjs that:
+   - launches chromium headless,
+   - for each test, new context/page,
+   - `page.route("**/api/**", handler)` answering fixtures,
+   - `page.addInitScript` seeding localStorage token,
+   - navigate to /products or /customers,
+   - run assertions,
+   - screenshots to repo `test-results/screens/`.
+
+Need to know `/reference` shape: `{coatings, categories, regions, segments}` from tests. `/customers` shape for AC-1.3: `{data:[],total:0,page:1,pageSize:25}`. The CustomersPage may also fetch `/reference`. Fine.
+
+Mocks:
+- GET /api/auth/me → user object `{id, email, name, role}`.
+- GET /api/reference → reference.
+- GET /api/products?... → based on fixture; for AC-2.3 tests, second call returns updated.
+- 401 handling: none.
+
+Also `/api/products` request may include `/api/products?page=...`. I'll match path.
+
+Need to verify the API path is `/api/products`. Yes.
+
+Let me plan the acceptance tests:
+
+AC-1.1: after load, exactly one button named Refresh; visible; in header. Header role = banner (PageHeader probably renders <header>). Let me verify from the unit test using getByRole("banner") — it passed. In Playwright: `page.getByRole('banner').getByRole('button', { name: 'Refresh' })` count 1; `page.getByRole('button', {name:
+… [truncated 9649 chars]
+
+</details>
+11:09:27 tool (exit ?, 189 B out):
+```sh
+grep -n "total" contracts/examples/listProducts.200.json | head -3; grep -n "export type Role\|type Role" -A3 apps/web/src/api/types.ts; grep -n "Refresh" -r apps/web/src --include=*.tsx | grep -v test
+```
+11:09:27 tool (exit 0, 213 B out):
+```sh
+ls node_modules/.pnpm 2>/dev/null | head -3; ls node_modules | head; ls node_modules/@coditas-ai/sunset-ui 2>/dev/null; ls node_modules/@coditas-ai/sunset-ui/eslint* 2>/dev/null; find node_modules/@coditas-ai/sunset-ui -maxdepth 2 -iname "*eslint*" 2>/dev/null | head
+```
+11:09:27 tool (exit 0, 276 B out):
+```sh
+cat factory/templates/bug.md 2>/dev/null | head -60; echo "=== templates ==="; ls factory/templates/
+```
+<details><summary>11:09:28 thinking</summary>
+
+node_modules at root appears to be a pnpm layout but `ls node_modules/@coditas-ai` failed? Let me check. `ls node_modules | head` printed the .pnpm? Actually output merged weird. It printed nothing for node_modules root listing? Let me re-run separately.
+
+Also total=54, so page 2 exists with pageSize 25 (3 pages). Good.
+
+Let me start Vite and write the browser harness. We'll run the web dev server in background via Bash run_in_background.
+
+</details>
+11:09:28 tool (exit 0, 399 B out):
+```sh
+ls -la node_modules | head -15; echo "---"; ls node_modules/@coditas-ai 2>&1 | head; echo "--- web nm"; ls apps/web/node_modules/@coditas-ai 2>&1 | head
+```
+11:09:28 tool (exit 1, 991 B out):
+```sh
+cd /tmp/tw-pw && timeout 120 npm i @axe-core/playwright --no-audit --no-fund --silent 2>&1 | tail -3; echo "exit=$?"; node -e "console.log(require('@axe-core/playwright/package.json').version)"
+```
+11:09:28 permission asked: cd /tmp/tw-pw && timeout 120 npm i @axe-core/playwright --no-audit --no-fund --silent 2>&1 | tail -3; echo "exit=$?"; node -e "console.log(require('@axe-core/playwright/package.json').version)"
+<details><summary>11:09:31 thinking</summary>
+
+axe installed fine (the error was just reading package.json exports). Good.
+
+Now start Vite dev server. Use run_in_background. Note: do not commit .dev-server.log (gitignored *.log). Start `pnpm --filter @tankwise/web dev`. Then check port.
+
+Then write the acceptance script. Let me first start server.
+
+</details>
+11:09:31 tool (exit 0, 236 B out):
+```sh
+pnpm --filter @tankwise/web dev > /tmp/tw-vite.log 2>&1 &
+echo "started $!"; sleep 4; tail -8 /tmp/tw-vite.log; curl -s -o /dev/null -w "%{http_code}\n" http://localhost:5173/products
+```
+11:09:31 permission asked: pnpm --filter @tankwise/web dev > /tmp/tw-vite.log 2>&1 & echo "started $!"; sleep 4; tail -8 /tmp/tw-vite.log; curl -s -o /dev/null -w "%{http_code}\n" http://localhost:5173/products
+<details><summary>11:09:36 thinking</summary>
+
+Server up. Now write the acceptance script in /tmp/tw-pw. It must be robust and print PASS/FAIL per check. Use Playwright's test-less API but with an assert helper.
+
+Let me write `/tmp/tw-pw/acceptance.mjs`.
+
+Important details:
+- The app is CJS/ESM? Use ESM import from 'playwright'.
+- Route interception: `page.route('**/api/**', handler)`.
+- Since the Vite dev server is on port 5173 and /api requests go to the dev server origin (proxy), route pattern `**/api/**` catches them before proxy.
+- The route handler can fulfill JSON.
+- For pending, return a promise.
+
+Fixture import: read JSON with fs from repo path. I'll pass the repo path as env/arg. The script lives in /tmp (safe).
+
+Auth: localStorage key "tankwise.token". `context.addInitScript(() => localStorage.setItem('tankwise.token','test-token'))`. But addInitScript runs before page scripts on every navigation; for origin localhost:5173 it's fine (localStorage available).
+
+Mock routes:
+- `/api/auth/me` → user.
+- `/api/reference` → reference.
+- `/api/products` → per-test handler.
+- `/api/customers` → `{data:[],total:0,page:1,pageSize:25}` for AC-1.3.
+- Everything else → 404 JSON.
+
+Careful: fetchMe path: `apps/web/src/api/auth.ts`. Let me check the path is `/auth/me`. The unit test mocks "/auth/me", and mockApi strips "/api" prefix. So request URL is `/api/auth/me`. Good.
+
+Also products path with query.
+
+Let me define a helper `openProducts(page, url, opts)`.
+
+Request counting: attach `page.on('request', req => { if (new URL(r
+… [truncated 4971 chars]
+
+</details>
+11:09:40 tool edit: Write /tmp/tw-pw/acceptance.mjs
+11:09:43 permission asked: Write /tmp/tw-pw/acceptance.mjs
+<details><summary>11:09:44 thinking</summary>
+
+One bug: `await btn.isEnabled().catch(...)` — isEnabled returns a Promise; fine. `await waitFor(() => btn.isEnabled())` works.
+
+Another: `await btn.focus().catch(...)` — Playwright's focus() returns promise; if disabled, focus may reject. OK.
+
+Run it.
+
+</details>
+11:09:44 tool (exit ?, 0 B out):
+```sh
+cd /tmp/tw-pw && node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | tail -80
+```
+11:09:44 permission asked: cd /tmp/tw-pw && node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | tail -80
