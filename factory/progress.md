@@ -1,3 +1,4 @@
 # Progress log (append-only)
 `YYYY-MM-DD HH:MM | persona | task | what was done | next`
 
+2026-12-12 16:18 | Product Owner | Refresh button on the Products page | Wrote factory/prd/00-overview.md and factory/prd/01-products-refresh.md (module products-refresh, frontend only, no contract change). Seeded 4 stories in factory/features.json (PR-1 to PR-3 P0, PR-4 P1), each with Given/When/Then criteria and browser test steps. Checked the existing page: web tests 9/9 pass and typecheck passes; API tests not run because Docker is not running. A throwaway test (deleted, not committed) showed the Products page shows no error today for a failed load, only an empty table. Recorded 7 decisions with sf decide. | Planner: one frontend task for PR-1 to PR-3; PR-4 after. Notes on the test helper and query retries are in section 10 of the module PRD.
