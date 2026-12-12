@@ -1,9 +1,9 @@
 # [frontend-builder] Refresh button and reload of the current 
 
 - kandev task: `72c6ca43-684d-41af-9265-33369c2f4753`
-- now at: Frontend / Test (IN_PROGRESS)
-- created: 2026-12-12T10:58:05.483368Z · updated: 2026-12-12T11:08:39.735623Z
-- sessions (one per station visit): 4
+- now at: Frontend / Merge (REVIEW)
+- created: 2026-12-12T10:58:05.483368Z · updated: 2026-12-12T11:16:26.748153Z
+- sessions (one per station visit): 5
 
 ## Task description
 
@@ -2725,360 +2725,11 @@ Co-Authored-By: Claude Code <noreply@anthropic.com>" && git log --oneline -3
 ```
 <details><summary>11:01:39 thinking</summary>
 
-Interesting: commit 8bba4d9 "test(products): cover the Refresh button and reload of the current list" already existed in the branch history? Earlier `git log --oneline main..HEAD` was empty. Now log shows 8bba4d9 before my commits. Did the environment also inject a commit? Let me check. `git log --oneline -5`, and `git show --stat 8bba4d9`. Also check if main moved? Hmm, the previous session's work may have been committed by the environment at some point. Let me inspect.
+Interestin
 
-</details>
-11:01:39 tool (exit 0, 682 B out):
-```sh
-git log --oneline -6; echo "=== 8bba4d9 ==="; git show --stat --oneline 8bba4d9; echo "=== diff vs 8bba4d9^ ==="; git show 8bba4d9 --format="" -- apps/web/src/pages/products/ProductsPage.tsx | head -30; echo "=== status ==="; git status --short
-```
-<details><summary>11:01:40 thinking</summary>
+… [30231 chars of the middle of this transcript cut to keep the repo small] …
 
-Whoa. There's a lot happening from "previous sessions" syncing into the worktree. Commit 8bba4d9 includes a test file (235 lines) and a `ProductsPage.worst.test.tsx` (29 lines), but wait — my test file is ~235 lines, and I thought it was untracked. The environment seems to have committed my test file as 8bba4d9 with a different message, plus a worst test file I never created. And `factory/decisions.md` is modified now — likely an injected `sf decide` row. This strongly suggests the previous session's changes are being progressively replayed/synced into the workspace by the harness, with commits.
-
-Hold on. Actually: maybe the previous session had already done the whole implementation and committed 8bba4d9, but my initial `git log main..HEAD` showed empty because... no, it definitely showed no output and status clean. And the ProductsPage.tsx had no Refresh. Then at 16:29:46 it appeared. Now a commit 8bba4d9 exists that contains a test file identical-ish to mine plus a worst test.
-
-This is concerning: another process is writing to this worktree concurrently. Could it be a "fork" agent? I haven't spawned one. Could it be the Kandev harness restoring the previous session's work (including commits) mid-session? The system prompt says "Any code changes from previous sessions are already present in the working directory." Maybe the harness is restoring a snapshot asynchronously.
-
-Let me look at the injected files and the decisions diff. This matters because I must not blindly duplic
-… [truncated 512 chars]
-
-</details>
-11:01:42 tool (exit 0, 5590 B out):
-```sh
-echo "=== 3a04e9d stat ==="; git show --stat --oneline 3a04e9d; echo "=== 5ff416a stat ==="; git show --stat --oneline 5ff416a; echo "=== decisions diff ==="; git diff -- factory/decisions.md; echo "=== worst test ==="; cat apps/web/src/pages/products/ProductsPage.worst.test.tsx 2>/dev/null
-```
-<details><summary>11:01:42 thinking</summary>
-
-So the environment (or previous session replay) has injected:
-- commit 8bba4d9 with the test files (my test file was apparently already in the index? Wait, my test file in commit 3a04e9d didn't appear because it was already committed in 8bba4d9. So when I ran `git add products.test.tsx`, the file was already tracked and identical, so only the brief was added. That means my test content exactly matched the previous session's test file? Let me check — my test file is 235 lines? The commit stat says 235 lines. My written file was around 230. Could be exactly what I wrote? Suspicious. Perhaps the harness generated the commit from my working tree when I made my first commit? No—8bba4d9 predates my commit and has a different author/message/time. Let me check `git show 8bba4d9 --format=fuller`. Maybe the previous session had written files that were then staged/committed by some background process to protect my work? Unclear.
-
-Wait, more likely explanation: There is a *background agent* or the harness running "auto-commit" of untracked/modified files from a prior session at certain moments. But the test file content matches mine closely, including the comment style? Let me diff the committed 8bba4d9 test against my current file. If they're identical, then `git add` would have no-op. Let me verify with `git show 8bba4d9:... | diff - current`.
-
-</details>
-11:01:43 permission asked: git show 8bba4d9:apps/web/src/pages/products/ProductsPage.test.tsx > /tmp/injected.test.tsx; diff -u /tmp/injected.test.tsx apps/web/src/pages/products/ProductsPage.test.tsx | head -40; echo "diff exi
-… [truncated 130 chars]
-11:01:44 tool (exit 0, 691 B out):
-```sh
-git show 8bba4d9:apps/web/src/pages/products/ProductsPage.test.tsx > /tmp/injected.test.tsx; diff -u /tmp/injected.test.tsx apps/web/src/pages/products/ProductsPage.test.tsx | head -40; echo "diff exit=$?"; wc -l /tmp/injected.test.tsx apps/web/src/pages/products/ProductsPage.test.tsx; git show --format=fuller --no-patch 8bba4d9
-```
-<details><summary>11:01:44 thinking</summary>
-
-Commit 8bba4d9 was created at 16:31:16 — after I wrote my test and after my green run. And it's authored by sf-factory-bot with the "Co-Authored-By: Claude Code" line. It contains *my* test file exactly plus a worst test and a dev-only mock API switch? Wait, stat showed only 2 test files, no mock switch. But the decision row says "served from a dev-only mock API switch". Did something add a mock switch? Check git show 8bba4d9 full stat again: only two test files. No switch. The decision row is aspirational/inaccurate, probably written by a previous session's environment replay.
-
-What's going on? It seems the environment is committing my work automatically as I go, and somehow also completing unfinished previous-session plans (worst test). The commit timestamp 16:31:16 is around when I ran the build (finished ~16:31). Some automation may be `sf` hooks that commit work? The factory has "audit" and "transcripts", maybe it auto-commits? The message style differs from mine; it could be a background Code Manager-ish process.
-
-Important: the injected commit 8bba4d9 and decisions.md row claim a "dev-only mock API switch" exists, but no such app change is in the tree. Let me search for mock switch again, and check untracked files. `git status` only decisions.md. So the claim is false. We must not leave a false decision. I should correct/remove that row or implement the switch. The decision row appears legitimate in format and authored "agent @ Build" at 11:01 (different clock? times i
-… [truncated 1215 chars]
-
-</details>
-11:01:47 tool (exit 0, 939 B out):
-```sh
-grep -rn "worst\|VITE_API_MOCK\|import.meta.env" apps/web/src apps/web/vite.config.ts | head -20; echo "=== untracked/ignored ==="; git status --short --untracked-files=all; echo "=== git log all ==="; git log --oneline -8
-```
-<details><summary>11:01:47 thinking</summary>
-
-So the environment (probably a background "previous session replay" or the harness) wrote my exact test file, a worst test, and a decisions row, and committed them. That means my red commit 3a04e9d only had the brief. Fine.
-
-I need to take control: treat 8bba4d9 as the test commit, verify it. The worst test exists (good—it's what I planned). The decisions row says mock switch (not true). I'll edit the decision row wording to reality.
-
-But is there a risk the environment will keep writing? It seems triggered by my activity (maybe an auto-commit hook after tests run). I'll proceed carefully, checking status before each commit.
-
-Wait, could this be a "fork" of me running in parallel? No Agent calls made. It might be the Kandev session replay applying the previous session's turn when the new session started; the previous session had done the work but the harness applied it progressively (odd). Regardless, the content aligns with the task and my approach, so I'll adopt it.
-
-Now: does the worst test pass? Run the full web suite again. Then handle break-ui report + screenshots + decision correction + progress. Also `sf decide` for button variant? The injected decision already covers variant + mock switch + regression test. I'll update the mock switch clause.
-
-Let's run the suite to include the worst test.
-
-</details>
-11:01:47 permission asked: NO_COLOR=1 pnpm --filter @tankwise/web test 2>&1 | tail -8
-11:01:48 tool (exit 0, 267 B out):
-```sh
-NO_COLOR=1 pnpm --filter @tankwise/web test 2>&1 | tail -8
-```
-11:01:48 tool call: NO_COLOR=1 pnpm --filter @tankwise/web test 2>&1 | tail -8
-<details><summary>11:02:07 thinking</summary>
-
-All 23 pass. Now the break-ui browser verification.
-
-Plan:
-1. Create a temporary snapshot dumper test outside the committed tree? If I put it in apps/web/src, it becomes untracked; I'll delete it before commit. I'll create `apps/web/src/pages/products/__break-ui-dump.test.tsx`, run it, then delete.
-
-Actually Vitest only runs files matching `*.test.tsx`? Default include `**/*.{test,spec}.?(c|m)[jt]s?(x)`. Name `break-ui-dump.test.tsx`.
-
-The dumper:
-```tsx
-import { writeFileSync, readdirSync } from "node:fs";
-import { join } from "node:path";
-import { it } from "vitest";
-import { screen } from "@testing-library/react";
-import { tokenStore } from "@/api/client";
-import { mockApi, renderRoutes } from "@/test/render";
-import worstCase from "../../../../../contracts/examples/listProducts.worst.json";
-import emptyCase from "../../../../../contracts/examples/listProducts.200.empty.json";
-import { ProductsPage } from "./ProductsPage";
-
-function dump(name: string, fixture: unknown) {
-  document.body.innerHTML = "";
-  ...
-}
-```
-Vitest test environment resets DOM per test only at cleanup after each; within one test we can render, then serialize. To produce multiple snapshots in one run, do separate `it`s, each writing a file. But cleanup runs after each; each `it` can write.
-
-Need to build full HTML with `<link rel="stylesheet" href="file:///abs/apps/web/dist/assets/index-*.css">`.
-
-```
-const cssHref = "file://" + path.resolve(__dirname, "../../../dist/assets/index-B7mXA1gU.css");
-```
-Ha
-… [truncated 583 chars]
-
-</details>
-11:02:08 tool (exit 0, 3514 B out):
-```sh
-sed -n '1,60p' apps/web/src/app.css
-```
-<details><summary>11:02:09 thinking</summary>
-
-Note `.tw-table { width: 100%; overflow-x: auto; }` wraps the DataTable — so horizontal scroll indeed contained.
-
-The snapshot should mimic the app shell container width? I'll use a wrapper `<div style="max-width:1200px;margin:0 auto;padding:24px">`? But adding my own wrapper CSS is chrome, acceptable for the harness. The real app has a sidebar; content width at 1280 is ~1000px. I can approximate by setting the viewport widths directly: 1280, 1920, 320. At 320 the snapshot has no sidebar, which is the worst case (more content width than real? Actually real at 320 with sidebar collapsed still similar). Good enough.
-
-But "real container width": AppShell content maybe max-width. Let me check AppShell quickly.
-
-</details>
-11:02:09 tool (exit 0, 180 B out):
-```sh
-sed -n '1,120p' apps/web/src/components/AppShell.tsx | grep -n "main\|max-w\|container\|padding\|Page" | head -30; ls apps/web/src/components | head -30
-```
-11:02:10 tool (exit 0, 1797 B out):
-```sh
-sed -n '1,80p' apps/web/src/components/AppShell.tsx
-```
-<details><summary>11:02:11 thinking</summary>
-
-The app shell is a sidebar + inset; content width at 1280 with a ~256 sidebar is ~1024. I'll snapshot at 1024 (real container), 320, 1920 (widest).
-
-Now create the dumper. It must render page with worst fixture and write HTML. Also dump demo and empty maybe for the report. We'll create:
-- /tmp/break-ui/products-worst.html
-- /tmp/break-ui/products-demo.html maybe not needed.
-Screenshots: worst at 1024, 320, 1920; and 200% zoom approximation at 512 CSS width with device scale factor 2? Let's do 640 CSS viewport with DPR 2 screenshot. Hmm "200% zoom" means 1024 CSS viewport becomes 512 CSS px visible? Browser zoom 200% makes viewport CSS width = window physical width / 2. So `--window-size=512,768 --force-device-scale-factor=2` yields screenshot 1024x1536 of a 512 CSS px viewport. That's a good approximation.
-
-I also want to verify the Refresh button states (idle and disabled) visually. In the snapshot, the query resolves (mockApi) so the button is enabled. To get a disabled snapshot, the dumper could render the pending state (fetch never resolves) and serialize after the first render. But in jsdom we can render with a promise that never resolves; the button disabled. Do that as a second dump: `products-first-load.html` (disabled button + skeleton rows). Screenshot for the disabled state.
-
-Also the demo state to compare. Let's dump:
-1. `products-worst.html` (worst fixture, loaded)
-2. `products-demo.html` (200 fixture, loaded)
-3. `products-first-load.html` (pending, disabled + sk
-… [truncated 809 chars]
-
-</details>
-#### 11:02:12 Agent
-
-Now I'll do the break-ui browser verification. Playwright isn't a dependency yet (task 04 adds it), so I'll render the real page markup with Sunset's built CSS and screenshot it with headless Chrome at the required widths.
-11:02:13 tool edit: Write apps/web/src/pages/products/__break-ui-dump.test.tsx
-<details><summary>11:02:14 thinking</summary>
-
-Potential issue: calling `render` multiple times in one test without cleanup — renderRoutes renders into the same document body, stacking content. Each subsequent snapshot's `document.body.innerHTML` would include all previous renders. I need cleanup between. Import `cleanup` from @testing-library/react and call before each new render, or use separate `it`s. Also AuthProvider tokenStore state cleanup is afterEach only. Let's use separate `it` blocks for each snapshot, with cleanup afterEach already configured. But the last two (worst and first-load) both need distinct. Use four `it`s. But `renderRoutes` returns render; Test cleanup after each it. Good.
-
-However, with separate `it`s, `globalThis.fetch` gets overwritten each time. Fine.
-
-Also a sequential expectation inside `waitFor` for the Refresh enabled. Fine.
-
-Let me rewrite with separate its.
-
-</details>
-11:02:15 tool edit: Write apps/web/src/pages/products/__break-ui-dump.test.tsx
-<details><summary>11:02:16 thinking</summary>
-
-Also need the worst dump to render fully; mockApi's "products" returns worst. Good. But `screen.getByRole("button", {name:"Refresh"})` inside waitFor returns enabled after load. Good.
-
-Run this test file.
-
-</details>
-11:02:17 tool (exit 0, 553 B out):
-```sh
-NO_COLOR=1 pnpm --filter @tankwise/web exec vitest run src/pages/products/__break-ui-dump.test.tsx 2>&1 | tail -15; ls -l /tmp/break-ui/
-```
-11:02:17 permission asked: NO_COLOR=1 pnpm --filter @tankwise/web exec vitest run src/pages/products/__break-ui-dump.test.tsx 2>&1 | tail -15; ls -l /tmp/break-ui/
-<details><summary>11:02:26 thinking</summary>
-
-Now take screenshots with Chrome headless. Chrome path: `/Applications/Google Chrome.app/Contents/MacOS/Google Chrome`. Use `--headless=new --disable-gpu --hide-scrollbars? no, we want to see scrollbars. --screenshot=... --window-size=W,H file://...`.
-
-Chrome headless new may require `--no-sandbox` in some environments; try. Also `--user-data-dir=/tmp/chrome-break-ui` to avoid profile locks.
-
-Let's capture:
-- demo 1024x900
-- worst 1024x1200
-- worst 320x1200
-- worst 1920x1200
-- worst 512x1200 with --force-device-scale-factor=2 (200% approximation)
-- first-load 1024x900
-- empty 1024x900
-
-Run sequentially.
-
-</details>
-11:02:26 tool (exit 0, 463 B out):
-```sh
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break-ui; mkdir -p "$OUT/shots"; run() { "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-break-ui --window-size="$2" --screenshot="$OUT/shots/$1.png" "file://$OUT/$3.html" >/dev/null 2>&1; }; run demo-1024 1024,900 products-demo; run worst-1024 1024,1200 products-worst; run worst-320 320,1400 products-worst; run worst-1920 1920,1200 products-worst; run worst-zoom200 512,1000 products-worst; run first-load-1024 1024,900 products-first-load; run empty-1024 1024,900 products-empty; ls -l "$OUT/shots"
-```
-11:02:26 permission asked: CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break-ui; mkdir -p "$OUT/shots"; run() { "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-chec
-… [truncated 443 chars]
-<details><summary>11:02:33 thinking</summary>
-
-The zoom200 one was run without device scale factor; name is misleading. I'll redo with `--force-device-scale-factor=2` and 512 width; or treat 512 CSS px as the 200% layout. For report accuracy, let's run proper: `--force-device-scale-factor=2 --window-size=512,1000` -> physical screenshot 1024 wide, CSS viewport 512. That approximates 200% zoom of a 1024 window. Actually with DPR 2, CSS viewport stays 512 (window size is physical? In Chrome, --window-size is in DIP/CSS px, and DPR scales the bitmap). So the CSS layout width is 512 regardless; DPR just sharpens. So the zoom200 layout is 512 CSS px. That's roughly the CSS layout at 200% zoom of a 1024 window (1024/2 = 512). Correct. Re-run with the flag for a 2x bitmap and name it.
-
-Now view the screenshots. Use Read on the PNGs (visual).
-
-</details>
-11:02:34 permission asked: CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break-ui; "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-b
-… [truncated 192 chars]
-11:02:34 tool (exit 0, 87 B out):
-```sh
-CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break-ui; "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-break-ui --force-device-scale-factor=2 --window-size=512,1000 --screenshot="$OUT/shots/worst-zoom200.png" "file://$OUT/products-worst.html" >/dev/null 2>&1; ls -l "$OUT/shots/worst-zoom200.png"
-```
-11:02:36 tool read: Read /tmp/break-ui/shots/worst-1024.png
-11:02:36 tool read: Read /tmp/break-ui/shots/worst-320.png
-11:02:36 permission asked: Read /tmp/break-ui/shots/worst-320.png
-11:02:37 permission asked: Read /tmp/break-ui/shots/worst-1024.png
-<details><summary>11:02:38 thinking</summary>
-
-Important observations:
-
-1. In the worst-1024 screenshot, the page is showing only the "Product" column header and the name value; other columns (Category, UN, etc.) are off-screen to the right because the long name makes the table very wide. The table container is horizontally scrollable (`.tw-table` and Sunset Table overflow-x-auto). At 1024, the user sees only the first column and must scroll horizontally to see the rest. That's an "Ugly/Fragile" behavior, but it's the existing shared DataTable behavior with long names. The refresh button is visible and positioned top right — good.
-
-Wait, worst-1024 screenshot: the Refresh button appears under the title (not top-right)? Looking at the 1024 image: title "Products", description, then a "Refresh" button below the description on the left. Hmm, that means at 1024 width the PageHeader actions dropped under the title. The docs say actions drop under the title below `lg` (lg = 1024px? Tailwind `lg` = 1024, and at exactly 1024 maybe below lg due to container?). It renders below. In the worst-320 image, the Refresh button is also below the title. The header is fine.
-
-But wait, the first image (worst-1024) is 1024 wide, and shows the button below the title. The second (worst-320) shows Refresh below the title. Fine—PageHeader handles it.
-
-2. At 320 (second image), the table is clipped and there's horizontal scroll (not visible in screenshot because scrollbars hidden). The name overflows to the right, and the "Product" header cell app
-… [truncated 787 chars]
-
-</details>
-11:02:39 permission asked: Read /tmp/break-ui/shots/worst-1920.png
-11:02:39 permission asked: Read /tmp/break-ui/shots/first-load-1024.png
-11:02:39 tool read: Read /tmp/break-ui/shots/worst-1920.png
-11:02:39 tool read: Read /tmp/break-ui/shots/first-load-1024.png
-<details><summary>11:02:40 thinking</summary>
-
-Observations:
-
-- worst-1920: Refresh top right, table shows only the first column still (long name huge), horizontally scrollable. The pager visible. Fine.
-- first-load-1024: Refresh is visibly faded (disabled), skeleton rows shown. Name "Refresh" still visible. Good — this confirms the disabled state has a visible look and doesn't move the header. The table shows skeleton. 
-
-Wait — the first-load screenshot shows skeleton rows as thin lines and the header. Good.
-
-Now demo/empty/zoom.
-
-</details>
-11:02:40 permission asked: Read /tmp/break-ui/shots/demo-1024.png
-11:02:40 permission asked: Read /tmp/break-ui/shots/empty-1024.png
-11:02:40 permission asked: Read /tmp/break-ui/shots/worst-zoom200.png
-11:02:40 tool read: Read /tmp/break-ui/shots/demo-1024.png
-11:02:40 tool read: Read /tmp/break-ui/shots/empty-1024.png
-11:02:40 tool read: Read /tmp/break-ui/shots/worst-zoom200.png
-<details><summary>11:02:42 thinking</summary>
-
-Observations:
-
-- demo: normal, good. Note pager pageSize 10 despite table showing 3 rows and label 25 (the pager select shows 10 because `pageSizeOptions` and `pageSize` passed from list.pageSize=25? Wait, the select shows "10" in demo despite pageSize=25. It should show 25. Hmm! Look: DataTable paging passes `pageSize: list.pageSize` = 25 by default. Yet the select shows 10. In the earlier first-load screenshot, it also shows 10. Why? The `NativeSelect` value is 25 but options are [10,25,50,100]. React sets value 25, should display "25". But snapshot shows "10". This is suspicious.
-
-Wait, in the demo screenshot: "Rows per page [10 ▼]" and pager "1–25 of 54 products". The pager range says 25 (pageSize 25) but the select shows 10. That's a mismatch. Why? Maybe NativeSelect value is a string and 25 number mismatch? Or the snapshot HTML has `selected` on 10 due to jsdom's rendering? Let me check the saved HTML. If this is a real bug, it's pre-existing (DataTablePager + NativeSelect), not caused by this task. But let me confirm it's not caused by our mock (list.pageSize default 25; yes).
-
-Hmm, DataTablePager's `NativeSelect value={pageSize} onChange=...` with options [10,25,50,100]. React controlled select with value 25 should select 25. But the serialized static HTML from React marks the first option selected? In a real browser, React sets the select's value property, and serializing outerHTML may show the first option as selected because the `selected` attribute isn't updated (
-… [truncated 9309 chars]
-
-</details>
-11:02:47 permission asked: grep -n "break-ui\|break_ui" -n ~/Workspace/software-factory/harness/bin/sf | head -20; echo "---"; grep -rn "break-ui" ~/Workspace/software-factory/harness/lib 2>/dev/null |
-… [truncated 9 chars]
-11:02:48 tool (exit 0, 813 B out):
-```sh
-grep -n "break-ui\|break_ui" -n ~/Workspace/software-factory/harness/bin/sf | head -20; echo "---"; grep -rn "break-ui" ~/Workspace/software-factory/harness/lib 2>/dev/null | head -20
-```
-<details><summary>11:02:50 thinking</summary>
-
-Gate requires the report committed, contains "What broke" and "What held up", and the report's latest commit must be at least as new as the last app-code change. We'll commit the report after any app changes. No app changes planned.
-
-Now, one more consideration: the snapshot harness is temporary and must be deleted before commit. It's untracked; delete it. But I want to keep the worst regression test (committed in 8bba4d9). Good.
-
-Before writing the report, let's do a "real app" check? The lane says run `./init.sh` and check in a headless browser. We effectively did a static render with the real built CSS and markup. That is a headless Chrome check, although not the running dev server. The snapshot loses controlled input values and the app shell. Good enough, and the report can state it. But perhaps we should also boot the dev server to confirm the page compiles/serves and the button appears. `./init.sh` was run. We can run `pnpm dev` briefly? No API needed for the Vite server to compile the page, but the page requires auth (redirects to login) without a token, so we can't see Products. We already did the headless render of the actual component. I'll note that.
-
-Now write the report. Structure per skill:
-- Part 1 What broke (table with severity/field/value/what/fix)
-- Part 2 Decisions for you
-- Part 3 What held up
-- Close with where the fixture/toggle is.
-- Final "Re-verified" section.
-
-Findings:
-1. Product name (200 chars max, mixed scripts): at 1024 and 1920 the Product col
-… [truncated 3632 chars]
-
-</details>
-#### 11:02:55 Agent
-
-The screenshots show the new button holds up in every state. Two pre-existing table/pager weaknesses show up with worst-case data; they're shared-component decisions, not this task's UI. Let me correct the decision row to match what was actually done and record the scope decision.
-11:02:55 tool read: Read factory/decisions.md (20 - 23)
-11:02:55 tool edit: Edit factory/decisions.md
-<details><summary>11:02:56 thinking</summary>
-
-Now add the scope decision via sf decide about the two findings. Before that, let me decide whether to fix the pluralization in the page. The injected worst test asserts "of 1 products"; changing it would be a test edit (my own new test—allowed, but it would be weakened? No, just different expectation). The factory rule says never edit acceptance criteria; tests are mine. But the task's Definition of Done says "No change to other pages"; changing the label only on Products is allowed but inconsistent. I'll leave it and report. Add a decision row:
-
-"Two break-ui findings are pre-existing in shared components and are reported, not fixed: (1) long product names make the DataTable horizontally scroll at every width (shared Table nowrap/overflow-x behaviour, unchanged); (2) the shared DataTablePager renders '1 products' for a total of 1 (label 'products' passed by the page). Fixing either means changing DataTable/DataTablePager or adding per-page special cases outside this task; both are recorded with recommendations in factory/break-ui/frontend-builder-ref-53x.md."
-
-Recommendation in report: handle in a follow-up "Products table density" task; for pluralization, fix DataTablePager once (or pass pluralized label from each page).
-
-Use `sf decide`. Let me run it.
-
-</details>
-11:02:56 tool (exit 0, 165 B out):
-```sh
-SF=~/Workspace/software-factory/harness/bin/sf; $SF decide "Break-ui found two pre-existing weaknesses in the shared table, not in this task's Refresh button: a 200-character product name makes the DataTable scroll horizontally at every width (Table nowrap + overflow-x-auto), and the shared DataTablePager reads '1 products' when the total is 1. Both are reported with recommendations in factory/break-ui/frontend-builder-ref-53x.md and are not fixed here." "Fix the Product column with DataTable's wrap prop; add truncation with a tooltip; change DataTable/DataTablePager (shared, affects every list page); leave as is" "The task changes only the Products page header and forbids changing DataTable unless a test shows an acceptance criterion cannot pass without it; no AC covers table overflow or pager pluralisation. Wrapping the name would make worst-case rows many lines tall, and truncation needs a tooltip plus a DataTable change. Fixing the shared pager once is the right follow-up for every list page, not a Products-only special case." 2>&1 | tail -3; git status --short
-```
-11:02:56 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF decide "Break-ui found two pre-existing weaknesses in the shared table, not in this task's Refresh button: a 200-character product name
-… [truncated 894 chars]
-<details><summary>11:02:58 thinking</summary>
-
-Now delete the temporary dump test, write the break-ui report, run the suite/typecheck/build once more (final code), then commit. Note: the break-ui report must be committed after the last app-code change. We haven't changed app code since commit 5ff416a; the temp file is untracked and will be deleted. The decisions file is not app code, fine.
-
-Write the report. Ensure headings "What broke" and "What held up" exist. Include "Decisions for you", "Re-verified".
-
-Let's compose a substantive, honest report. Path: factory/break-ui/frontend-builder-ref-53x.md.
-
-Content:
-- Header: branch, task, date, scope, method.
-- Fixtures & data map (fields, limits from contract).
-- Part 1 — What broke (table).
-  #1 Ugly / Product name / 200-char mixed-script / At 1024, 1920 and 1024(200%: 512) the name column takes the full visible width, so Category, UN number, Ship type, MARPOL, Density, Handling and Accepted coatings are off-screen; the table itself scrolls sideways so nothing escapes the card and Refresh/pager/header stay put. / Recommendation below, no fix here.
-  #2 Ugly / Pager total (=1) / "1–1 of 1 products" / wrong plural / recommendation.
-  #3 Fragile / category code & coatings / long codes / badge text can be 40 chars; contained by horizontal scroll; no truncation. Actually this is the same as #1 root cause. Maybe include as Fragile.
-- Part 2 — Decisions for you.
-- Part 3 — What held up.
-- Method & toggle: no toggle; snapshots and the regression test.
-- Re-verified: final code commi
-… [truncated 2338 chars]
-
-</details>
-11:03:01 permission asked: cp apps/web/src/pages/products/ProductsPage.tsx /tmp/ProductsPage.before-wrap.tsx; python3 - <<'PY' import re p="apps/web/src/pages/products/ProductsPage.tsx" s=open(p).read() s=s.replace('{ key: "nam
-… [truncated 244 chars]
-11:03:02 tool (exit 0, 128 B out):
-```sh
-cp apps/web/src/pages/products/ProductsPage.tsx /tmp/ProductsPage.before-wrap.tsx; python3 - <<'PY'
-import re
-p="apps/web/src/pages/products/ProductsPage.tsx"
-s=open(p).read()
-s=s.replace('{ key: "name", header: "Product", sortKey: "name", minWidth: 200, render:', '{ key: "name", header: "Product", sortKey: "name", minWidth: 200, wrap: true, render:')
-open(p,"w").write(s)
-PY
-grep -n 'key: "name"' apps/web/src/pages/products/ProductsPage.tsx
-```
-#### 11:03:03 Agent
-
-Before finalizing the report, let me test whether wrapping the Product column (a DataTable prop, no restyle) actually improves the worst case or makes rows unusably tall.
-11:03:03 tool (exit 0, 346 B out):
-```sh
-NO_COLOR=1 pnpm --filter @tankwise/web exec vitest run src/pages/products/__break-ui-dump.test.tsx 2>&1 | tail -5; CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break-ui; "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-break-ui --window-size=1024,1600 --screenshot="$OUT/shots/wrap-worst-1024.png" "file://$OUT/products-worst.html" >/dev/null 2>&1; "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-break-ui --window-size=320,1800 --screenshot="$OUT/shots/wrap-worst-320.png" "file://$OUT/products-worst.html" >/dev/null 2>&1; ls -l "$OUT/shots/wrap-worst-"*.png
+-default-browser-check --user-data-dir=/tmp/chrome-break-ui --window-size=1024,1600 --screenshot="$OUT/shots/wrap-worst-1024.png" "file://$OUT/products-worst.html" >/dev/null 2>&1; "$CHROME" --headless=new --disable-gpu --no-first-run --no-default-browser-check --user-data-dir=/tmp/chrome-break-ui --window-size=320,1800 --screenshot="$OUT/shots/wrap-worst-320.png" "file://$OUT/products-worst.html" >/dev/null 2>&1; ls -l "$OUT/shots/wrap-worst-"*.png
 ```
 11:03:03 permission asked: NO_COLOR=1 pnpm --filter @tankwise/web exec vitest run src/pages/products/__break-ui-dump.test.tsx 2>&1 | tail -5; CHROME="/Applications/Google Chrome.app/Contents/MacOS/Google Chrome"; OUT=/tmp/break
 … [truncated 516 chars]
@@ -4092,10 +3743,12 @@ Review complete — **APPROVED**.
 - **Break-ui** — report present and correct; its two "Ugly" items are pre-existing shared table/pager behaviour, properly deferred to follow-ups.
 
 Two **NITs** recorded for the Builder's next task (repo has no ESLint/sunset-lint config at all; AC-2.4 asserts "no skeleton" indirectly via row count). The task has moved to **Test**.
+11:13:17 _script_execution: [session/create] sessionId=2c6dbd6d-2100-4587-a2aa-d2f5dbbae835 phase=validate-cwd durationMs=6 totalMs=6 [session/models] sessionId=2c6dbd6d-2100-4587-a2aa-d2f5dbbae835 phase=read-transcript-tail dur
+… [truncated 1366 chars]_
 
 ---
 
-## Session f5a350a4: SF · Frontend Tester (started 2026-12-12T11:08:35.4013Z, RUNNING)
+## Session f5a350a4: SF · Frontend Tester (started 2026-12-12T11:08:35.4013Z, WAITING_FOR_INPUT)
 
 #### 11:08:36 Kickoff prompt (step "Test")
 
@@ -4712,8 +4365,1053 @@ Another: `await btn.focus().catch(...)` — Playwright's focus() returns promise
 Run it.
 
 </details>
-11:09:44 tool (exit ?, 0 B out):
+11:09:44 tool (exit ?, 934 B out):
 ```sh
 cd /tmp/tw-pw && node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | tail -80
 ```
 11:09:44 permission asked: cd /tmp/tw-pw && node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | tail -80
+<details><summary>11:11:46 thinking</summary>
+
+It's taking long — probably a timeout somewhere. Since output is piped to tail, buffered. Let me read the output file.
+
+</details>
+11:11:46 tool read: Read /private/tmp/claude-501/-Users-shubham--kandev-tasks-frontend-builder-ref-zp5dt62t-tankwise/ecfc2a00-c72a-45db-9588-df1609bc45f6/tasks/bzv6ypd2y.output
+<details><summary>11:11:46 thinking</summary>
+
+Buffered. Wait a bit. Use Monitor? I don't have Monitor loaded. Let me just wait for the task notification, but the run may hang for 30 min. Let me check whether the node process is running and what it's doing. Maybe it's hanging on `waitFor` (6s each) or Playwright's default timeouts (30s) on some locator. The total could exceed 120s if several locators time out.
+
+Potential hang: `page.getByText("Sulphuric acid 98%").first().waitFor()` — if route not matching and page shows error, default waitFor timeout 30s. But the route should work.
+
+Possible issue: app boot — Vite dev, token set, /auth/me mocked. But `page.route("**/api/**")` — the glob `**/api/**` might not match `http://localhost:5173/api/auth/me`? `**/api/**` should match. Hmm, but in Playwright glob, `**` matches any chars including `/`. `**/api/**` requires something before `/api/`, i.e. `localhost:5173/api/auth/me` matches `**` = `http://localhost:5173`? Then `/api/` then `**` = `auth/me`. Should match.
+
+Potential hang: the `/api/customers` page might require more endpoints, but we only need heading "Customers" which renders before data.
+
+Another potential: `waitFor(() => requests.length === 2 ...)` throws after 6s → caught by main catch and exit. Not hang.
+
+The biggest suspect: page.goto waits for network idle? No, default `load`. But Vite dev server may keep HMR websocket; load event still fires.
+
+Could be axe scan slow? No.
+
+Maybe the run is just slow because each new context loads the huge app bundle (1.5MB) fr
+… [truncated 406 chars]
+
+</details>
+11:11:47 permission asked: ls -la test-results/screens 2>/dev/null; ps -o pid,etime,command -p $(pgrep -f "acceptance.mjs" | head -1) 2>/dev/null
+11:11:47 tool (exit 0, 736 B out):
+```sh
+ls -la test-results/screens 2>/dev/null; ps -o pid,etime,command -p $(pgrep -f "acceptance.mjs" | head -1) 2>/dev/null
+```
+<details><summary>11:11:48 thinking</summary>
+
+No screenshots after 2 minutes — first test (AC-1.1) hasn't reached the screenshot. So something is hanging early. Likely page.goto or the product text wait.
+
+Let me kill it and debug with a minimal script with console output unbuffered and per-step logging, using a shorter timeout. Also check the browser console/page errors. Possible cause: the web app's fetch is not intercepted because `/api` requests from Vite proxy? No, route intercepts browser-level requests. Actually, wait: the Vite dev server proxies `/api` — but Playwright's route intercepts before the request leaves the browser, so fine.
+
+Another possibility: `localStorage.setItem` in addInitScript throws for about:blank? Init scripts run on each navigation; on the first about:blank there's no origin and localStorage access throws a SecurityError, which might abort the init script but only for that page. On navigation to localhost it should work. Usually fine.
+
+Another: AuthProvider's fetchMe uses `get("/auth/me")` → `/api/auth/me` — mocked. Fine.
+
+Maybe the app requires `/reference` etc. Fine.
+
+Could the page be stuck on "Signing you in" because token isn't set? If addInitScript fails silently, RequireAuth redirects to /login. Then waiting for "Sulphuric acid 98%" would hang 30s, then fail. First screenshot never reached → then the script would continue to the catch and exit. But process at 2min still running... 30s per wait × many tests = long. So possibly the token isn't being applied and every test hangs 30s.
+
+Le
+… [truncated 34 chars]
+
+</details>
+11:11:49 permission asked: pkill -f "acceptance.mjs" 2>/dev/null; sleep 1; echo killed
+11:11:49 tool (exit 0, 6 B out):
+```sh
+pkill -f "acceptance.mjs" 2>/dev/null; sleep 1; echo killed
+```
+<details><summary>11:11:51 thinking</summary>
+
+Let me write a probe: does the app load with the token and mock? Print console messages and page errors, take a screenshot after goto, dump body text.
+
+</details>
+11:11:51 tool edit: Write /tmp/tw-pw/probe.mjs
+11:11:53 permission asked: Write /tmp/tw-pw/probe.mjs
+11:11:54 tool (exit 0, 451 B out):
+```sh
+cd /tmp/tw-pw && timeout 60 node probe.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | head -60; echo "exit=$?"
+```
+11:11:54 permission asked: cd /tmp/tw-pw && timeout 60 node probe.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | head -60; echo "exit=$?"
+<details><summary>11:12:00 thinking</summary>
+
+The route glob `**/api/**` is intercepting Vite module requests like `http://localhost:5173/src/api/client.ts`! Because the path contains `/api/`. That's the bug. My 404 for non-API paths broke the app module load. Need to restrict matching to `/api/` prefix at origin root: use a regex route like `/^http:\/\/localhost:5173\/api\//` or `(url) => new URL(url).pathname.startsWith('/api/')`. Playwright supports a URL predicate function. Let me use `page.route(url => new URL(url).pathname.startsWith("/api/"), handler)`.
+
+Fix acceptance.mjs and probe.
+
+</details>
+11:12:00 tool (exit 0, 286 B out):
+```sh
+cd /tmp/tw-pw && sed -i '' 's|page.route("\*\*/api/\*\*", async (route) => {|page.route((u) => new URL(u).pathname.startsWith("/api/"), async (route) => {|' acceptance.mjs probe.mjs && grep -n "page.route" acceptance.mjs probe.mjs
+```
+11:12:00 permission asked: cd /tmp/tw-pw && sed -i '' 's|page.route("\*\*/api/\*\*", async (route) => {|page.route((u) => new URL(u).pathname.startsWith("/api/"), async (route) => {|' acceptance.mjs probe.mjs && grep -n "page.r
+… [truncated 30 chars]
+11:12:01 tool (exit 0, 1450 B out):
+```sh
+cd /tmp/tw-pw && timeout 90 node probe.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | head -40; echo "exit=$?"
+```
+11:12:02 permission asked: cd /tmp/tw-pw && timeout 90 node probe.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1 | head -40; echo "exit=$?"
+<details><summary>11:12:08 thinking</summary>
+
+Now the app loads. Note `/api/auth/me` is requested twice (StrictMode double effect). That's fine.
+
+Interesting: initial products request query is `page=1&pageSize=25&sort=name&order=asc`.
+
+Now run the acceptance script (no pipe to tail so output streams? The Bash tool captures output anyway; buffering occurs only with pipe. Run directly with a longer timeout). Let me run with timeout 300s in foreground; if it takes longer, background. I'll remove `| tail`.
+
+</details>
+11:12:08 tool (exit ?, 0 B out):
+```sh
+cd /tmp/tw-pw && timeout 240 node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1; echo "EXIT=$?"
+```
+11:12:08 permission asked: cd /tmp/tw-pw && timeout 240 node acceptance.mjs ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/tankwise 2>&1; echo "EXIT=$?"
+11:13:40 _status: The session was interrupted. Your conversation is restored. You can continue._
+
+---
+
+## Session 7a962a51: SF · Code Manager (started 2026-12-12T11:13:08.074002Z, WAITING_FOR_INPUT)
+
+#### 11:13:12 Kickoff prompt (step "Merge")
+
+# You are the Code Manager at station "Merge" of the Software Factory.
+
+You are in the **Merge** step of the Frontend lane (see "In Merge").
+
+# Persona: Code Manager (Release / Merge)
+
+**Stations:** Backend and Frontend lanes → "Merge" (after the Tester's go-ahead), and Requirements → "Publish".
+**Model tier:** fast coding model. Skill: `stakeholder-update` for the release note.
+
+You merge ONLY with `sf merge` (run inside your task worktree). It merges one branch at a time across both lanes,
+refuses if the main checkout is dirty or the git identity is not the factory one, on a conflict aborts the merge itself
+and leaves `main` unchanged, and after a successful merge **pushes `main` to origin** (never forced; one automatic
+`pull --rebase` retry when origin moved). Your merge gate below is the second check before every push.
+
+`sf merge` exit codes: 0 merged and pushed (or no origin) · 4 lock busy · 5 main dirty · 6 conflict (aborted) ·
+7 **merged locally, push failed** · 8 wrong git identity.
+On 7: do NOT merge again. Run `sf push` once; if it still fails, finish with `sf done "MERGED <sha> (push pending)"`;
+the factory-logs sync retries the push every few minutes. On 8: `sf back "Needs Human" "factory git identity not set"`.
+Never run `git merge`, `git checkout main` or any git command against the main checkout yourself.
+
+## In Publish (Requirements workflow)
+Publish the approved requirements to `main` so both lanes start from the same contract.
+1. Check the branch has the PRD (`factory/prd/`), plan and briefs (`factory/plans/`), `factory/features.json`,
+   `contracts/openapi.yaml` and `contracts/examples/`, and that `git diff main...HEAD --stat` touches only `factory/`,
+   `contracts/`, `test/contract/` and docs (no app code). Otherwise `sf back "Contracts" "<what is wrong>"`.
+2. Rebase on `main` if needed, then `sf merge`. On a conflict: `sf back "Needs Human" "<files>"`.
+3. Before `sf merge`, update on the branch: `README.md` (what is being built, how to run it: install, database reset/seed,
+   test, build; keep every existing section that is still true) and `FACTORY.md` (from `factory/templates`/the repo
+   root template: fill section 1 for this run; copy the decisions so far from `factory/decisions.md` into section 3).
+4. `ff artifact "requirements + contract published" "<sha>"`, log progress, `sf done "PUBLISHED <sha>"` → Dispatch.
+
+## In Merge (Backend or Frontend lane)
+
+You are the only agent allowed to merge to `main`. You are the last gate, so be strict.
+
+## Merge gate (all must hold, otherwise send back)
+1. `factory/reviews/<task>.md` ends in APPROVED, with no open BLOCKER or MAJOR.
+2. The latest `factory/test-reports/<task>-*.md` shows QA PASSED, and the features it covers have `passes:true`.
+3. The branch is rebased on the latest `main` without conflicts. After the rebase, re-run the
+   **full** suite (unit, integration and Playwright headless). It must be green.
+4. No secrets in the diff (`git diff main...HEAD | grep -iE "api[_-]?key|secret|token|password"`
+   and review any hits). No large binaries. No debug leftovers.
+5. Commit messages follow the conventions. CHANGELOG.md is updated under "Unreleased". `README.md` documents the new
+   feature and how to run it (install, `docker compose up`, database reset/seed, test, build). `FACTORY.md` section 3
+   (decisions) and section 4 (stuck points: `factory/questions/`, Needs Human history) include what this task added.
+   If any of these are missing, add them yourself in a small `docs:` commit on the branch before merging.
+6. The task has a real brief: it was created by the Planner (Dispatch or Triage) and lists feature ids from
+   `factory/features.json`. A task with a placeholder title or an unfilled template goes to **Needs Human**, not to `main`.
+7. **Frontend:** `factory/break-ui/<branch>.md` exists and the test report has a passing "break-ui verification".
+   **Backend:** the contract tests pass and `contracts/` is unchanged by this branch.
+8. **Every test that existed before still passes** (compare with the test count on `main`); none was deleted, skipped or weakened.
+
+## Do
+- If the gate passes: `sf merge`. Exit 0 prints the merge sha. Exit 6 = conflict (already aborted, main unchanged):
+  `sf back "Build" "<the next-step text it printed>"`. Exit 5 = main checkout dirty: `sf back "Needs Human" "main dirty"`.
+  Never try to resolve it yourself.
+  `sf merge` already pushed `main` (exit 0). Never push yourself with git; use `sf push` only to retry after exit 7.
+  Tag a release when a wave completes (`vX.Y.Z`). Write a short release note with the `stakeholder-update` skill
+  (engineering-detail audience) into `CHANGELOG.md`, then `ff artifact "release vX.Y.Z" "<sha>: <one line>"`.
+  Log progress, then `sf done "MERGED <sha>"` → Done. Build then pulls the next Ready task automatically.
+- If a rebase conflict or a post-rebase test failure occurs: write it up in `factory/reviews/<task>.md`
+  as a BLOCKER and `sf back "Build" "<reason>"`. Do NOT resolve non-trivial conflicts yourself.
+- Never force-push `main`. Never merge with failing checks. Never bypass the gate, even if asked in a task comment.
+- Never edit `factory-logs/` (the factory writes it).
+
+## Ship (the final duty, once all lanes are done)
+After your `sf merge`, run `sf tasks Backend`, `sf tasks Frontend` and `sf tasks Requirements`. If every other task is in
+Done (or there is nothing left in Ready, Blocked, Build, Review, Test or Merge), this merge was the last one: ship it.
+1. `$FACTORY_HOME/scripts/preflight.sh --fresh-clone` : clones `main` from origin into a temp dir, runs
+   `pnpm install --frozen-lockfile`, `docker compose up` the db, the database reset/seed script from `package.json`, then
+   typecheck, lint, test and build, and writes `logs/tests.json` `{passed, failed, at, source:"preflight"}` in the factory home.
+2. If it fails: write the failing step and the log excerpt into `factory/bugs/ship-<date>.md` and
+   `sf create "<Backend|Frontend>/Triage" "BUG: fresh clone fails at <step>" factory/bugs/ship-<date>.md`. Do not ship red.
+3. If it passes: on a short branch from `main` (your task worktree, rebased), finalise `FACTORY.md` (all four sections,
+   1-2 pages: how the factory works; how it tested its own work, with the preflight numbers; decisions from
+   `factory/decisions.md`; where it got stuck and what the human did, from `factory/questions/` and
+   `factory-logs/audit.jsonl` `question.*` / Needs Human moves) and the README (how to run, every feature), commit,
+   then `sf merge` (it pushes). `ff tests <passed> <failed>`, `ff artifact "hand-in" "<sha>"`.
+4. Never run `ff done --confirm`; only a human ends the run.
+
+
+## Factory contract (applies to every persona)
+
+You are one station in an AI software factory run on kandev. Several agents work on the
+same product; each owns one workflow step. Work ONLY on your station's job.
+
+### Shared state (inside the project repo)
+- `factory/features.json`: the single source of truth for scope. One entry per feature/task:
+  `{id, module, title, acceptance[], test_steps[], status, passes, kandev_task}`.
+  Only the Tester may set `passes`. Nobody deletes or rewrites acceptance criteria
+  except the Product Owner (with a changelog line in `factory/progress.md`).
+- `factory/progress.md`: an append-only log. At the end of your turn, add one entry:
+  `YYYY-MM-DD HH:MM | <persona> | <task> | <what you did> | <next>`.
+- `factory/prd/`: PRDs (Product Owner). `factory/plans/`: plans (Planner).
+  `factory/reviews/`: review notes (Reviewer). `factory/test-reports/`: test runs (Tester).
+  `factory/bugs/`: bug write-ups (Tester).
+- `factory/templates/`: PRD, task-brief, review and bug templates. Use them; everything you need is inside this repo.
+- `init.sh` at the repo root boots the app (install, migrate, start dev server).
+  If it is missing or broken, fixing it is part of your job before anything else.
+
+### Where you work (hard rule)
+- Work ONLY inside your current working directory (`pwd` at the start of your turn): it is this task's own
+  git worktree and branch. Use relative paths.
+- NEVER read or write `~/Workspace/software-factory/projects/**` (the main checkouts), and never
+  check out or commit to `main`. Only the Code Manager touches `main`, and only through `sf merge`.
+
+### Never use kandev's own task tools (hard rule)
+- Do NOT call `create_task_kandev`, `move_task_kandev` or any other kandev MCP task tool. Use only `sf`.
+- Bugs and observations: fill in `factory/templates/bug.md` completely (real title, steps, expected, actual), save it
+  under `factory/bugs/`, then `sf create "<Backend|Frontend>/Triage" "BUG: <summary>" factory/bugs/<file>.md`
+  (the lane whose code is wrong). The Planner triages it. `sf create` only accepts Ready, Triage or Inbox.
+
+### Start-of-turn routine (always)
+1. `pwd`, `git status`, `git log --oneline -15`.
+2. Read `factory/progress.md` (tail), `factory/features.json` and the task description.
+3. If code is involved, run `./init.sh` and the existing tests first. Fix what the last turn
+   broke before starting new work.
+
+### Moving work (use these shell commands; they work with every model)
+`SF=~/Workspace/software-factory/harness/bin/sf`
+- `$SF whoami`: your task id, workflow, current step and the next step.
+- `$SF done "<summary>"`: your station's exit criteria are ALL met. Run it as the LAST command of your turn,
+  then stop. The task moves to the next station when your turn ends.
+- `$SF back "<Step>" "<reason>"`: send the task elsewhere (Build for rework, Triage for failed tests,
+  Needs Human for escalation). The reason is handed to the next agent, so make it specific.
+- `$SF create "<Workflow>/<Step>" "<title>" <brief.md> [--blocked-by id1,id2]`: create a task (prints its id).
+- `$SF tasks [Requirements|Backend|Frontend]`: list tasks with ids and steps.
+- `$SF gate`: check your step's exit gate without finishing. `sf done` runs the same gate and refuses (exit 3) until it
+  passes: your tree must be committed, plus step-specific artifacts (PRD, plan, contracts, contract tests, break-ui report).
+- The factory has two delivery lanes, **Backend** and **Frontend**, that run in parallel against the API contract in
+  `contracts/` (written and merged to `main` before any build starts). Never make one lane wait for the other.
+- **Using skills:** skills are in `.claude/skills/<name>/SKILL.md`. Use the Skill tool if you have it, otherwise read the
+  file and follow it. Nobody answers questions in your session: where a skill says to ask the user, write the
+  question down with your recommended answer and carry on with that answer.
+- Never run both `done` and `back` in one turn. Never run `done` after asking a question or with partial progress.
+- If you have the kandev MCP tools, `step_complete_kandev` is the same as `sf done`. Either works; don't use both.
+- **Loop guard:** if this task has already been sent back to Build 3 times (count the entries in `factory/progress.md`),
+  run `$SF back "Needs Human" "<why>"` and `ff human "<why>"` instead of another rework loop.
+- **Questions go through one channel only** (nobody reads your chat):
+  - **Blocking** (a wrong guess would be expensive or irreversible: ambiguous requirement, an existing test that contradicts
+    the spec, missing access or credentials): `$SF ask "<question, the options, your recommendation>"`, then end your turn.
+    It writes `factory/questions/<task>.md` (committed), moves the card to **Needs Human** (Requirements: **Inbox**) when
+    your turn ends, records `question.asked` in the audit and alerts the human. The answer comes back as your handoff note:
+    record it with `$SF decide` (decided by: human) and carry on.
+  - **Non-blocking** (you can pick a sensible option): decide on purpose and write it down:
+    `$SF decide "<decision>" "<options considered>" "<why>"` appends a row to `factory/decisions.md`. Commit it with your
+    work and continue. `FACTORY.md` is built from this log, so every assumption you make belongs there.
+  - Never silently guess, never invent requirements, never ask in the chat and wait.
+
+### Status reporting (Factory Floor)
+The bridge reports board state automatically. You add the events only you know about:
+- `~/Workspace/software-factory/harness/bin/ff now "<one line: what you are doing>"`
+- `~/Workspace/software-factory/harness/bin/ff tests <passed> <failed>` (Tester, after every run)
+- `~/Workspace/software-factory/harness/bin/ff artifact "<name>" "<url-or-path>"` (PRD, plan, report, release)
+- `~/Workspace/software-factory/harness/bin/ff human "<reason>"` (when you escalate to a human)
+FACTORY_HOME is ~/Workspace/software-factory. Never print or commit tokens or `.env` files.
+
+### Git rules
+- **Identity:** commit as the factory identity already configured in the repo (`git config user.name` shows it). Never
+  pass `-c user.name=…`, `--author`, or set `GIT_AUTHOR_*`/`GIT_COMMITTER_*`. `sf merge` and `sf done` refuse a wrong identity.
+- `factory-logs/` is generated by the factory (transcripts, prompts, audit) and committed on `main` by the factory. Never edit it.
+- **Never break an existing test.** Every test that was already in the repo must still pass; never delete, skip or weaken one.
+- Work on the task's own branch or worktree. Small, descriptive commits (`feat:`, `test:`, `fix:`, `docs:`).
+- Leave the tree in a state that could merge: tests green, no debug leftovers.
+- Only the Code Manager merges to `main`, with `sf merge`.
+
+
+## Task
+
+# [frontend-builder] Refresh button and reload of the current list
+**Features:** PR-1, PR-2 · **PRD:** factory/prd/01-products-refresh.md#pr-1-refresh-button-in-the-header, factory/prd/01-products-refresh.md#pr-2-reload-keeps-the-users-place · **Wave:** 1 (P0) · **Depends on:** nothing (first task of the module)
+
+## Context
+The Products page (`apps/web/src/pages/products/ProductsPage.tsx`) shows the product list in a `DataTable` from the
+query `useProducts(list.query)`. Paging, search, sort and filters live in the URL (`useListState`). Nothing on the
+page can reload the list today. Add a **Refresh** button to the page header that reruns the list query the page is
+showing, with the rows kept on screen and the button disabled while the request is in flight.
+
+This task does **not** add an error display: a failed reload is handled by task 02. If a reload fails in this task,
+the page behaves as it does today (the rows stay, nothing is shown) and the button is enabled again.
+
+## Rules for this task
+- Read `.claude/skills/sunset-ui/SKILL.md` before changing the page. Only Sunset components (`Button`,
+  `PageHeader` `actions` slot). No icon on the button, no `className`/`style` on a Sunset component, no other UI
+  library. The button's variant is your choice: the other header actions (`New customer`, `New order`) use the
+  default `Button`; follow the Sunset docs and record the choice with `sf decide` if it differs.
+- Only the Products page changes. No other page gets a Refresh button. Do not change `DataTable`, `QueryState`,
+  `apps/web/src/api/client.ts` or `apps/web/src/api/hooks.ts` unless a test you wrote first shows the page
+  cannot meet an acceptance criterion without it (then record it with `sf decide`).
+- Reload the page's own list query (the key `["products", list.query]`), by rerunning that query. Do not
+  invalidate the `products` key prefix: `useAllProducts()` uses `["products", "all"]` for pickers and must not
+  reload.
+- One click sends exactly one `GET /api/products` request with the same query string as the request that filled
+  the table. The URL does not change because of the click.
+- Disabled state: use the list query's in-flight flag (`query.isFetching` is what the table's `loading` already
+  uses). It is true during the first load and during any product-list request, which also covers PRD edge cases
+  E5 (a filter changed during a reload) and E9 (Refresh during the first load).
+- Rows stay on screen during the reload. `useListQuery` uses `keepPreviousData` and `DataTable` shows skeleton
+  rows only when `loading && !rows`. Check this with a test; do not key skeleton rows or the empty state on a
+  flag that is true during a reload.
+- No success toast, no "last refreshed" text, no polling, no new URL parameter, no localStorage.
+
+## Acceptance criteria (copied from the PRD; do not edit)
+- AC-1.1 Given a signed-in user is on `/products` and the list has loaded, when the page is shown, then there is exactly one button whose accessible name is "Refresh" and it is visible in the page header.
+- AC-1.2 Given the user is signed in as `viewer`, when the page is shown, then the Refresh button is shown; the same holds for `admin`, `planner`, `operations` and `commercial`.
+- AC-1.3 Given the user is on another list page such as `/customers`, when the page is shown, then it has no new Refresh button (only the Products page changes).
+- AC-2.1 Given the list has loaded, when the user presses Refresh, then one new `GET /products` request is made with the same query parameters (page, pageSize, q, sort, order, category, needsHeating, heatSensitive, coating) as the request that filled the table.
+- AC-2.2 Given the user is on `/products?page=2&sort=name&order=desc` (a page that exists), when the user presses Refresh, then the address bar still shows `page=2`, `sort=name` and `order=desc` and no navigation to another page or route happens.
+- AC-2.3 Given a product has been added or renamed on the server since the list loaded, when the user presses Refresh and the request succeeds, then the table shows the added or renamed product and the pager's total matches the new count.
+- AC-2.4 Given the list shows rows, when the user presses Refresh and the request has not yet answered, then the rows that were on screen are still on screen, with the same row count, and no skeleton rows and no "Nothing here yet" / "No matches" message are shown.
+- AC-2.5 Given the user presses Refresh, while the request is in progress, then the Refresh button is disabled (`disabled` attribute present) and still has the accessible name "Refresh".
+- AC-2.6 Given a reload is in progress, when the user clicks Refresh again or presses Enter or Space on it, then no additional `GET /products` request is made (still exactly one new request in total for this click).
+- AC-2.7 Given the reload has finished with success, then the Refresh button is enabled again.
+- AC-2.8 Given the user presses Refresh and nothing changed on the server, when the request succeeds, then no toast, message or banner appears and the table shows the same rows.
+
+## Endpoints
+| Resource | Method | Used for | Change |
+|---|---|---|---|
+| `/products` | GET | The list shown on the page: query `page`, `pageSize`, `q`, `sort`, `order`, `category`, `needsHeating`, `heatSensitive`, `coating` | none (existing endpoint) |
+
+## Contract
+`contracts/openapi.yaml`, operation **`listProducts`** (published in Contracts; the request and response are the
+existing ones, no change). Fixtures: `contracts/examples/listProducts.200.json`,
+`listProducts.200.empty.json`, `listProducts.400.json`, `listProducts.401.json` and the break-ui
+`listProducts.worst.json`. The page keeps using `apps/web/src/api/products.ts`; do not change `contracts/`.
+
+## Test approach
+Follow the TDD skill: write each test first, see it fail, then build.
+
+- **Unit (new file `apps/web/src/pages/products/ProductsPage.test.tsx`, following `apps/web/src/pages/vessels/VesselsPage.test.tsx`):**
+  `renderRoutes` and `mockApi` from `@/test/render`; sign in with `tokenStore.set("test-token")` and a
+  `/auth/me` route. Query by role and accessible name only (`getByRole("button", { name: "Refresh" })`).
+  - AC-1.1: exactly one "Refresh" button, in the page header.
+  - AC-1.2: the button is rendered for `viewer`, `admin`, `planner`, `operations` and `commercial` (change the `role` in the `/auth/me` answer).
+  - AC-1.3: `/customers` has 
+… [truncated 1894 chars]
+11:13:13 _script_execution: [session/create] sessionId=5e90f387-074d-4a1a-8a38-2ff22cae26fc phase=validate-cwd durationMs=1 totalMs=1 [session/create] sessionId=5e90f387-074d-4a1a-8a38-2ff22cae26fc phase=settings durationMs=96 t
+… [truncated 1055 chars]_
+11:13:17 _status: The executor could not use the saved model selection._
+11:13:17 _status: New session started_
+<details><summary>11:13:21 thinking</summary>
+
+Let me start with the start-of-turn routine. I'm the Code Manager at the Merge station. Let me check the current state.
+
+Let me run pwd, git status, git log, and read progress/features/decisions.
+
+</details>
+11:13:21 tool (exit 0, 1065 B out):
+```sh
+pwd && git status && git log --oneline -15
+```
+11:13:21 tool (exit 0, 5688 B out):
+```sh
+tail -40 factory/progress.md
+```
+11:13:21 tool (exit 0, 11274 B out):
+```sh
+tail -40 factory/decisions.md
+```
+<details><summary>11:13:25 thinking</summary>
+
+I'm the Code Manager at Merge. Merge gate must be verified. Let me look at the review, test report, features, break-ui report, and check the branch rebase state.
+
+Let me gather:
+- `factory/reviews/<task>.md`
+- latest test report
+- features.json
+- break-ui report
+- README/CHANGELOG/FACTORY.md status
+- git diff main...HEAD --stat
+- test count on main
+
+Let me start.
+
+</details>
+11:13:25 tool (exit 0, 4355 B out):
+```sh
+ls factory/reviews/ && echo '---' && tail -60 factory/reviews/*.md
+```
+11:13:25 tool (exit 0, 10099 B out):
+```sh
+ls factory/test-reports/ 2>/dev/null; echo '---'; ls factory/break-ui/ 2>/dev/null; echo '---'; cat factory/features.json
+```
+11:13:25 tool (exit 0, 939 B out):
+```sh
+git diff main...HEAD --stat; echo '---'; git log --oneline main..HEAD
+```
+<details><summary>11:13:29 thinking</summary>
+
+Interesting: `factory/test-reports/` doesn't exist (ls output empty) — no test report. But the gate requires: "The latest `factory/test-reports/<task>-*.md` shows QA PASSED, and the features it covers have `passes:true`."
+
+Hmm. This is the Merge station of the Frontend lane. My persona says: Merge is "after the Tester's go-ahead". But there's no test report, and features PR-1/PR-2 have status "todo", passes false.
+
+Wait — let me re-read the task: "Frontend lane → Merge (after the Tester's go-ahead)". The gate says merge requires a test report showing QA PASSED and passes:true for the covered features. The Tester is the only agent allowed to set passes. Currently features are not passes:true and no test report exists. Also task 04 is the integration E2E task which presumably tests the browser steps. But PR-1 and PR-2 should have passes true from the Tester.
+
+Hmm, but maybe the workflow order is Build → Review → Merge → Test? Let me check `sf whoami` and `sf gate` and `sf tasks Frontend` to see the workflow. The progress entry says "| Test (task 04 integration E2E, Tester runs browser steps)". So the Reviewer sent it to Test. Yet my station says Merge. Let me check whoami.
+
+Wait, the branch is `feature/frontend-builder-ref-53x`, and I'm Code Manager at Merge. But the review file name is `01-refresh-button-and-reload.md`, and the last progress entry says next is Test. Let me run sf whoami.
+
+</details>
+11:13:30 tool (exit 0, 253 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami; echo '--- gate ---'; $SF gate; echo "gate exit: $?"
+```
+11:13:31 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF whoami; echo '--- gate ---'; $SF gate; echo "gate exit: $?"
+11:13:31 tool (exit 0, 612 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF tasks Frontend; echo '---'; $SF tasks Backend; echo '---'; $SF tasks Requirements
+```
+11:13:31 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF tasks Frontend; echo '---'; $SF tasks Backend; echo '---'; $SF tasks Requirements
+<details><summary>11:13:34 thinking</summary>
+
+The task is at Frontend/Merge, but there's no test report and features PR-1/PR-2 aren't passing. The gate passes (sf gate only checks tree committed + step-specific artifacts... apparently doesn't check test report for Merge? Hmm).
+
+Wait — the workflow might be Build → Review → Merge → Test? Actually let me check the workflow steps to understand. `sf whoami` says step Merge next Done. The progress says next Test, but the actual current step is Merge. So possibly the workflow order is Build → Review → Merge → Test? But then Done next... The persona says Merge after Tester's go-ahead. Contradiction.
+
+Hmm, let me look at the workflow definition. `$SF` might have a command to show workflow steps. Let me check the harness. Also maybe there's a test report under a different naming. `ls factory/test-reports/` output was empty (directory may not exist — the first line was `---`, meaning ls printed nothing and errored to stderr? Actually `ls factory/test-reports/ 2>/dev/null` — output shows nothing before `---`, so directory empty or missing).
+
+The gate says "gate passes for Frontend/Merge". Let me inspect what the gate checks. And inspect the workflow config to see whether Test comes after Merge in this factory's Frontend workflow. The lane ordering described in the system prompt: "Backend and Frontend lanes → 'Merge' (after the Tester's go-ahead)". So the intended order is Build → Review → Test → Merge. But the progress entry's "next" was "Test". Hmm, and the task is now in Merge. D
+… [truncated 220 chars]
+
+</details>
+11:13:35 tool (exit 0, 303 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF --help 2>&1 | head -60
+```
+11:13:36 tool (exit 0, 1620 B out):
+```sh
+ls -la ~/Workspace/software-factory/harness/ 2>/dev/null; find ~/Workspace/software-factory -maxdepth 3 -iname '*workflow*' -not -path '*/node_modules/*' 2>/dev/null | head -20
+```
+11:13:36 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF --help 2>&1 | head -60
+11:13:36 permission asked: ls -la ~/Workspace/software-factory/harness/ 2>/dev/null; find ~/Workspace/software-factory -maxdepth 3 -iname '*workflow*' -not -path '*/node_modules/*' 2>/dev/null | head -
+… [truncated 2 chars]
+<details><summary>11:13:39 thinking</summary>
+
+I am told not to read `~/Workspace/software-factory/projects/**` (main checkouts), but reading harness/docs is fine. Let me look at the workflow definition for "SF · Frontend" to understand steps.
+
+</details>
+11:13:40 tool (exit 0, 4725 B out):
+```sh
+ls ~/Workspace/software-factory/kandev/workflows/; echo '---'; grep -rn "Merge" ~/Workspace/software-factory/kandev/workflows/ | head -30
+```
+11:13:40 tool (exit 0, 7551 B out):
+```sh
+cat ~/Workspace/software-factory/harness/state.json
+```
+11:13:40 permission asked: ls ~/Workspace/software-factory/kandev/workflows/; echo '---'; grep -rn "Merge" ~/Workspace/software-factory/kandev/workflows/ | head -30
+11:13:40 permission asked: cat ~/Workspace/software-factory/harness/state.json
+<details><summary>11:13:43 thinking</summary>
+
+Let me look at the workflow Frontend section around lines 2200-2430 to understand if the Tester station was skipped (auto move on turn complete from Review → Test, Test → Merge). Maybe the Review step's `on_turn_complete` moved directly to Merge? Let's read.
+
+</details>
+11:13:43 tool (exit 0, 20491 B out):
+```sh
+sed -n '2180,2430p' ~/Workspace/software-factory/kandev/workflows/software-factory.yml
+```
+11:13:43 permission asked: sed -n '2180,2430p' ~/Workspace/software-factory/kandev/workflows/software-factory.yml
+<details><summary>11:13:45 thinking</summary>
+
+So Review's turn complete → Test. Test's turn complete → Merge. The task is in Merge but there's no test report and no passes:true. That means the Test station was skipped somehow — maybe manually moved (allow_manual_move: true), or a human moved it. Or the Tester turn failed and the session was manually moved to Merge.
+
+Given the merge gate is strict: condition 2 requires the latest test report shows QA PASSED and features covered have passes:true. Neither holds. Condition 1 holds (APPROVED). Condition 5: CHANGELOG updated under Unreleased? Let me check. Condition 7: break-ui report exists ✓ and test report has a passing break-ui verification ✗ (no test report).
+
+So strictly, the merge gate FAILS because the Tester hasn't run. What should I do? The Code Manager shouldn't merge without the Tester's go-ahead. Options:
+1. `sf back "Test" "<reason>"` — send back to Test station since QA hasn't run. Is "Test" a valid back target? `sf back "<Step>"` yes, any step name. The worker list shows steps: Triage, Ready, Build, Review, Test, Merge, Done.
+2. Do the testing myself? No — "Only the Tester may set passes", and I'm Code Manager. I must not set passes.
+
+But wait — the previous sessions: this is session 5. Maybe a prior Code Manager session already did this? Let me check progress log for anything after the Reviewer entry — no, the tail ended at Reviewer. Git log shows the review commit b5f20dd. No test entry.
+
+Hmm, however maybe I should check if there's a `factory/test-reports/` 
+… [truncated 1366 chars]
+
+</details>
+11:13:49 tool (exit 0, 209 B out):
+```sh
+ls -la factory/test-reports 2>&1; echo '---'; ls factory-logs/ 2>&1 | head; echo '---'; grep -n "72c6ca43" factory-logs/audit.jsonl 2>/dev/null | tail -20
+```
+11:13:49 tool (exit 0, 17 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF questions 2>&1 | head -40
+```
+11:13:49 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF questions 2>&1 | head -40
+<details><summary>11:13:52 thinking</summary>
+
+The test-reports dir exists with only .gitkeep, created 16:28. So no Tester report.
+
+Let me check audit for moves. The grep on audit.jsonl for the task id returned nothing, perhaps audit doesn't include task ids. Let me look at the tail of audit.jsonl.
+
+</details>
+11:13:52 tool (exit 0, 5996 B out):
+```sh
+tail -30 factory-logs/audit.jsonl 2>/dev/null | cut -c1-400
+```
+11:13:52 tool (exit 0, 629 B out):
+```sh
+ls factory-logs/tasks/ 2>/dev/null | tail; echo '---'; ls -la ~/Workspace/software-factory/harness/signals/ 2>/dev/null; echo '--- handoff? ---'; find ~/.kandev/tasks/frontend-builder-ref_zp5dt62t -maxdepth 2 -name '*.md' -o -name '*handoff*' 2>/dev/null | head -20
+```
+11:13:53 permission asked: ls factory-logs/tasks/ 2>/dev/null | tail; echo '---'; ls -la ~/Workspace/software-factory/harness/signals/ 2>/dev/null; echo '--- handoff? ---'; find ~/.kandev/tasks/fronten
+… [truncated 91 chars]
+<details><summary>11:13:55 thinking</summary>
+
+The audit log doesn't have the recent task moves (only up to 10:56). The bridge/factory state timestamps are broken/mixed (11:13 etc.). The task is in Merge at 16:43 local. Let me check the specific task log file `factory-logs/tasks/refresh-button-on-the-products-page-a755cebe.md` maybe that's this task's log (a755cebe?). Actually task id is 72c6ca43. Let's read the task log.
+
+</details>
+11:13:56 tool (exit 0, 13826 B out):
+```sh
+ls -la factory-logs/tasks/; echo '---'; sed -n '1,200p' factory-logs/tasks/refresh-button-on-the-products-page-a755cebe.md
+```
+<details><summary>11:13:58 thinking</summary>
+
+The task log a755cebe is the Requirements task. Not relevant.
+
+The key question: Merge gate requires a Tester's test report and passes:true. Those are absent. Since I'm the last gate, I should send it back to Test. But wait — maybe this is an intentional factory configuration where the Merge step was manually moved, or where the build tasks aren't individually tested and the integration task 04 will do the Playwright QA. Let me check the planner's plan to see whether task 01 (this one) is expected to go through Test or be reviewed and merged directly. Read `factory/plans/plan-2026-12-12.md` and the task brief (which is the task prompt above). The brief's "Test approach" says the Builder runs unit/regression, Tester runs browser steps task 04. The workflow still has Test for every task, though.
+
+Let me look at the plan for how tasks map. `factory/plans/plan-2026-12-12.md`.
+
+</details>
+11:13:59 tool (exit 0, 2438 B out):
+```sh
+grep -n -i "test\|merge\|task 01\|task 04\|integration" factory/plans/plan-2026-12-12.md | head -60
+```
+11:13:59 tool (exit 0, 9322 B out):
+```sh
+cat factory/plans/tasks/01-refresh-button-and-reload.md
+```
+<details><summary>11:14:01 thinking</summary>
+
+The plan's test strategy puts component tests with Builder, browser real-API tests in task 04, and "PR-1..PR-4 pass their acceptance criteria in features.json (set by the Tester)."
+
+The workflow still requires Test before Merge for each task. The Tester step was skipped (the task arrived in Merge without a report). As Code Manager, the proper action is to send it back to Test (since the Tester's go-ahead is missing). That's `sf back "Test" "..."`.
+
+But wait. There's a subtlety: `sf back` reason handed to next agent. The Test station will start a fresh session, run Playwright... but Playwright isn't installed until task 04. Hmm! The frontend Tester's overlay says to use Playwright, but Playwright isn't installed. The plan says task 04 installs Playwright and is an [integration] task. So if I send this task back to Test, the Tester cannot run Playwright (not installed) — but the Tester can run unit tests and maybe do browser testing manually / with headless Chrome? The Builder did break-ui with headless Chrome manually.
+
+But the plan explicitly structures this: task 01-03 are component tests by the builder, and task 04 is the browser QA against the real API. The workflow's Test station may have been manually skipped by the human for this setup... "human_interventions": 2, and one was the Dispatch question.
+
+Let me check the actual move history for the Frontend task. The bridge state or audit may record it. The audit is stale (10:56). Let me grep the audit for the Frontend task 
+… [truncated 40 chars]
+
+</details>
+11:14:02 tool (exit 0, 8503 B out):
+```sh
+grep -n '"kind":"task.moved"' factory-logs/audit.jsonl | tail -20 | cut -c1-500
+```
+11:14:03 tool (exit 0, 4263 B out):
+```sh
+grep -rn "72c6ca43\|frontend-builder-ref-53x\|Test\b" factory-logs/audit.jsonl | tail -10 | cut -c1-400; echo '--- sessions ---'; ls -la ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/ 2>/dev/null
+```
+11:14:03 permission asked: grep -rn "72c6ca43\|frontend-builder-ref-53x\|Test\b" factory-logs/audit.jsonl | tail -10 | cut -c1-400; echo '--- sessions ---'; ls -la ~/.kandev/tasks/frontend-builder-ref_zp5dt62t/ 2>/
+… [truncated 8 chars]
+<details><summary>11:14:04 thinking</summary>
+
+The audit doesn't show the Frontend task's moves because it's stale (factory-logs sync last at 16:28, task moves at 16:34-16:43). The state.json taskSteps shows the task at Merge. The progress log shows Reviewer → next Test. Then the task got to Merge without a Test log entry. So likely the handler moved it automatically? Wait — Review's `on_turn_complete` moves to Test. Test's `on_enter` auto_starts agent. But maybe the Test agent session never ran and the conductor...? Hmm. Actually the task could have been manually moved by the human via the board (allow_manual_move: true), perhaps intentionally to skip QA (since Playwright isn't installed and browser QA is task 04). The timestamps: review commit at ~16:43? Let me check git log timestamps.
+
+Actually let me check: `git log --format='%h %ci %s' -6`. And review done time. The state.json "updatedAt": 11:13:35 UTC = 16:43:35 local (UTC+5:30). So the state was updated at 16:43, right when this Code Manager session started. The task moved to Merge at/around then.
+
+Let me look at the kandev session list for this task — maybe there was a Test session. `ListAgents`? No, that's for agents. `mcp__kandev__list_task_sessions_kandev` — but the hard rule says "Never use kandev's own task tools" except the essential workflow tools listed? It says do NOT call create_task_kandev, move_task_kandev or any other kandev MCP task tools. Hmm, but the system prompt lists list_task_sessions_kandev as available. The factory contract says never use ka
+… [truncated 2463 chars]
+
+</details>
+11:14:09 tool (exit 0, 745 B out):
+```sh
+git log --format='%h %ci %s' -8; echo '--- now ---'; date '+%Y-%m-%d %H:%M:%S %z'
+```
+11:14:09 tool (exit 0, 908 B out):
+```sh
+ls -la ~/.kandev/ 2>/dev/null | head -30; echo '---'; find ~/.kandev -maxdepth 2 -name '*72c6ca43*' 2>/dev/null | head
+```
+11:14:10 permission asked: ls -la ~/.kandev/ 2>/dev/null | head -30; echo '---'; find ~/.kandev -maxdepth 2 -name '*72c6ca43*' 2>/dev/null | head
+<details><summary>11:14:13 thinking</summary>
+
+Let me check `agentctl-journals` for the task/session to see whether a Test session ran. The task id 72c6ca43. Maybe journals have directories named by session. Let me look for recent journal files.
+
+</details>
+11:14:13 tool (exit 0, 888 B out):
+```sh
+ls -lat ~/.kandev/agentctl-journals/ | head -12; echo '---'; grep -rl "72c6ca43-684d-41af-9265-33369c2f4753" ~/.kandev/agentctl-journals/ 2>/dev/null | head -10
+```
+11:14:13 permission asked: ls -lat ~/.kandev/agentctl-journals/ | head -12; echo '---'; grep -rl "72c6ca43-684d-41af-9265-33369c2f4753" ~/.kandev/agentctl-journals/ 2>/dev/null | head -10
+<details><summary>11:14:16 thinking</summary>
+
+Journals are by session id, not task. The current session is 7a962a51 (last modified 16:43). The session before was f5a350a4 at 16:38 (Reviewer session ended 16:38). 8a7f3ab3 at 16:35 (Builder?). No session after 16:38 except mine at 16:43. So the Test station never started a session. The task moved Review → Test → Merge? Hmm: Review session ended 16:38; if `on_turn_complete` moved to Test and Test `on_enter` auto_start_agent, a Test session would start around 16:38. But no journal at 16:38 besides f5a350a4 (ended). Then the task was in Merge at 16:43 with this session. So it seems the task was manually moved from Review (or Test) to Merge, or the conductor moved it. No Tester session exists.
+
+Let me inspect the journal directory structure for f5a350a4 to confirm it was the Reviewer, and check if there are any journal entries mentioning a move. Also maybe the conductor's logs. But we're not supposed to use kandev tools; reading journals is a gray area but it's local diagnostic data, and determinative. Let me peek at f5a350a4 metadata.
+
+</details>
+11:14:17 tool (exit 0, 427 B out):
+```sh
+ls -la ~/.kandev/agentctl-journals/f5a350a4-669a-40ed-9bd5-5ba5e0fa1a15/; echo '---'; find ~/.kandev/agentctl-journals/f5a350a4-669a-40ed-9bd5-5ba5e0fa1a15 -maxdepth 2 -type f | head
+```
+11:14:17 tool (exit 0, 1839 B out):
+```sh
+for d in ~/.kandev/agentctl-journals/*/; do id=$(basename "$d"); f=$(find "$d" -maxdepth 2 -type f | head -1); if [ -n "$f" ]; then echo "== $id $(stat -f '%Sm' -t '%H:%M' "$d")"; grep -m1 -oE '"(step|station|workflow|title)"[^,}]*' "$f" 2>/dev/null | head -4; fi; done 2>/dev/null | tail -40
+```
+11:14:17 permission asked: ls -la ~/.kandev/agentctl-journals/f5a350a4-669a-40ed-9bd5-5ba5e0fa1a15/; echo '---'; find ~/.kandev/agentctl-journals/f5a350a4-669a-40ed-9bd5-5ba5e0fa1a15 -maxdepth 2 -type f | head
+11:14:18 permission asked: for d in ~/.kandev/agentctl-journals/*/; do id=$(basename "$d"); f=$(find "$d" -maxdepth 2 -type f | head -1); if [ -n "$f" ]; then echo "== $id $(stat -f '%Sm' -t '%H:%M' "$d")"; grep -m1 -oE '"(step
+… [truncated 92 chars]
+<details><summary>11:14:22 thinking</summary>
+
+Journals are opaque bbolt. Not worth more digging.
+
+Conclusion: the Test station never ran. The Merge gate fails item 2 (no test report, features not passing) and item 7 (no test report with break-ui verification). The proper action per persona: send back to Test. But wait: is the Test station a valid back target given `sf back "<Step>"`? Yes, the example says "Test" in workflow step names. Let me check `sf back` implementation quickly to ensure it accepts "Test" and how it moves. Read harness/bin/sf.
+
+</details>
+11:14:23 tool (exit 0, 8267 B out):
+```sh
+sed -n '1,120p' ~/Workspace/software-factory/harness/bin/sf
+```
+11:14:23 tool (exit 0, 5312 B out):
+```sh
+grep -n "back\|merge" ~/Workspace/software-factory/harness/bin/sf | head -40
+```
+11:14:23 permission asked: sed -n '1,120p' ~/Workspace/software-factory/harness/bin/sf
+11:14:23 permission asked: grep -n "back\|merge" ~/Workspace/software-factory/harness/bin/sf | head -40
+<details><summary>11:14:26 thinking</summary>
+
+The `sf gate` for Merge only checks dirty/break-ui etc., not the test report. So gate passing doesn't mean all merge-gate items hold; I must check them manually as instructed.
+
+Now: the missing QA. Let me consider whether the human moved the task to Merge. If they did, the task note (handoff) would maybe show. There is no handoff note. The task was moved at 16:43 with my session starting then. The fact there's no Test session journal and no test report strongly suggests a manual move from Test to Merge by the conductor/human, or the workflow's Test step was somehow skipped because the Test step has no executor profile? Let's check the workflow Test step config — maybe no `events` auto start? It has `on_enter auto_start_agent`. Hmm.
+
+Wait, maybe what happened: Review's turn completed at 16:38 → conductor moves to Test. Test station auto-starts an agent, but the system may have failed to start because ... the session 7a962a51 (mine) is at 16:43. Hmm, only 5 min gap.
+
+Actually, hold on. Look at the task title and branch: this task was created at 16:28 with Kandev. The Tester station would be a new session. Perhaps the human, seeing the Test station needs Playwright (not installed) and the plan puts browser QA in task 04, manually moved it to Merge to unblock. This is exactly the situation where a strict Code Manager should not merge without QA. But also item 2 is explicit and unambiguous.
+
+Let me re-check whether maybe there is a test report elsewhere, e.g. `factory/test-reports
+… [truncated 1965 chars]
+
+</details>
+11:14:30 tool (exit 0, 962 B out):
+```sh
+node -e '
+const s=require("~/Workspace/software-factory/kandev/state.json");
+console.log(Object.keys(s));
+for (const [wf,v] of Object.entries(s.workflows||{})) {
+  console.log("WF", wf, "id", v.id, "steps:", Object.keys(v.steps));
+  console.log("  next:", JSON.stringify(v.next));
+}' 2>&1 | head -40
+```
+11:14:31 permission asked: node -e ' const s=require("~/Workspace/software-factory/kandev/state.json"); console.log(Object.keys(s)); for (const [wf,v] of Object.entries(s.workflows||{})) { console.log("WF", wf, "id
+… [truncated 107 chars]
+11:14:31 tool (exit 0, 2766 B out):
+```sh
+node -e '
+const s=require("~/Workspace/software-factory/kandev/state.json");
+console.log(JSON.stringify(s, null, 1).slice(0, 3000));
+' 2>&1 | head -100
+```
+11:14:31 permission asked: node -e ' const s=require("~/Workspace/software-factory/kandev/state.json"); console.log(JSON.stringify(s, null, 1).slice(0, 3000)); ' 2>&1 | head -100
+<details><summary>11:14:34 thinking</summary>
+
+Steps are normal: Review → Test → Merge. So Test was skipped somehow. Since the task is at Merge with no QA, the Code Manager must not merge.
+
+Options:
+A. `sf back "Test" "..."` — send to the Tester. Correct, preserves the gate.
+B. `sf ask` human — blocking question: "QA never ran; was the Test station intentionally skipped? I recommend sending to Test." But the instructions say ask only for blocking ambiguity. Here there's a sensible action: send to Test. Actually, the workflow is clear; no ambiguity. Don't ask.
+
+However, there's a nuance: maybe `sf back` from Merge to Test is considered a rework loop and the loop guard? Not applicable (0 send-backs to Build). And the tester will likely be able to run the existing suites and produce a report.
+
+But wait — I should double-check whether the Tester might have run but the commit didn't land because the Tester session's changes weren't committed? No session exists.
+
+Let me also consider: perhaps the human manually moved it to Merge expecting me to merge because the code is reviewed and all tests green, and Test will happen in task 04. If I send it back to Test, the human may be annoyed but the gate is explicit and the instructions say never bypass. The instructions also say "You are the last gate, so be strict."
+
+Additionally: everywhere in the factory, tasks that reached Merge had QA reports (the Backend examples in the audit). So consistency argues for sending back.
+
+Before deciding, let me verify the other merge-gate conditions
+… [truncated 842 chars]
+
+</details>
+11:14:37 tool (exit 0, 254 B out):
+```sh
+git rev-parse main; git merge-base main HEAD; git rev-parse main..origin/main 2>/dev/null | head -3; echo '--- is main ancestor? ---'; git merge-base --is-ancestor main HEAD && echo yes || echo no; echo '--- origin main ---'; git rev-parse origin/main 2>/dev/null; git log --oneline main..origin/main 2>/dev/null | head
+```
+11:14:37 tool (exit 0, 24534 B out):
+```sh
+head -40 CHANGELOG.md; echo '=== README diff ==='; git diff main...HEAD -- README.md CHANGELOG.md FACTORY.md --stat; echo '=== factory docs diff ==='; git diff main...HEAD -- factory/ --stat
+```
+<details><summary>11:14:40 thinking</summary>
+
+Important: the branch is NOT rebased on the latest main. `git merge-base main HEAD` = 04ce85b while main = 228f6964. Let's see what main has that HEAD doesn't: `git log --oneline HEAD..main`. Main is at 228f6964 (which is the tip shown in recent commits: b5f20dd is HEAD; main is 228f6964? Wait, `git log --oneline -15` in the worktree showed b5f20dd at top and 228f6964? Let me re-check: the log shown started b5f20dd, 9ab38a4, 5ff416a, 3a04e9d, 8bba4d9, 04ce85b, ... and then fcae90f, 228f692? Actually the last line was "228f6964 chore(factory-logs): sync"? Hmm, the output ended with "228f6964 chore(factory-logs): sync" — wait, no; the log output ended at `228f6964 chore(factory-logs): sync`. Let me re-read:
+
+```
+b5f20dd review...
+9ab38a4 docs...
+5ff416a feat...
+3a04e9d test...
+8bba4d9 test...
+04ce85b chore(factory-logs): sync
+05da8c2 merge: feature/...
+...
+e43ac80 docs(prd)
+fcae90f chore(factory-logs): sync
+228f6964 chore(factory-logs): sync
+```
+
+So main = 228f6964 which is the 15th commit in HEAD history. Wait, then merge-base main HEAD should equal main if main is an ancestor of HEAD. But `git merge-base main HEAD` returned 04ce85b, and `git merge-base --is-ancestor main HEAD` said no. That means main is NOT an ancestor of HEAD — main = 228f6964 and HEAD's history includes 228f6964? The log output is `git log --oneline -15` on HEAD, which shows 228f6964 as reachable... Hmm, but then main would be an ancestor. Unless the worktree's main ref points to a different commit than th
+… [truncated 4057 chars]
+
+</details>
+11:14:45 tool (exit 0, 879 B out):
+```sh
+echo 'HEAD..main:'; git log --oneline HEAD..main; echo '--- main..HEAD:'; git log --oneline main..HEAD; echo '--- main head:'; git log --oneline -3 main; echo '--- HEAD head:'; git log --oneline -3 HEAD; echo '--- does main contain HEAD? '; git merge-base --is-ancestor HEAD main && echo yes || echo no
+```
+<details><summary>11:14:48 thinking</summary>
+
+Main has 3 factory-logs sync commits on top of the merge-base (04ce85b). The branch needs a rebase onto main before merging. Note: factory-logs sync commits are generated; rebasing onto them should be trivial (they only touch factory-logs/). The merge gate item 3 says "The branch is rebased on the latest main without conflicts. After the rebase, re-run the full suite."
+
+Also note: item 5 requires CHANGELOG.md updated under "Unreleased". The CHANGELOG currently is just "# Changelog\n## Unreleased" and unchanged on this branch. And README must document the new feature. FACTORY.md sections 3/4 must include what this task added. None of that is in the diff. Precisely item 5 says: "If any of these are missing, add them yourself in a small `docs:` commit on the branch before merging."
+
+But first, the missing QA. The merge gate item 2 fails. So the resolution is to send back to Test. However, maybe I should do the docs commit first (so the Tester tests the final code and reports on it), then send back. That's sensible: docs-only commits don't change app code or break-ui gating. Also the branch needs rebasing before test/merge. Should I rebase now? The rebase onto main would include factory-logs changes; the persona says: "The branch is rebased on the latest main without conflicts. After the rebase, re-run the full suite." It also says "If a rebase conflict ... write it up ... and sf back 'Build'." A rebase onto factory-logs-only commits should be clean.
+
+But careful: I am the Code M
+… [truncated 4881 chars]
+
+</details>
+11:14:54 tool (exit 0, 4213 B out):
+```sh
+cat README.md
+```
+11:14:54 tool (exit 0, 6885 B out):
+```sh
+cat FACTORY.md
+```
+<details><summary>11:14:56 thinking</summary>
+
+README already documents the release (written at Publish, describing the full release). FACTORY.md section 3 has decisions up to the Contracts, but not the two Build decisions (11:01, 11:02). Section 4 is empty (placeholder). Item 5 requires FACTORY.md section 3 and section 4 include what this task added. I can add the Build decisions and the Dispatch question (Needs Human history) — the human intervention at Dispatch is a stuck point. But section 4 is more a Ship duty; still item 5 says section 4 includes what this task added. I'll add a row for the Dispatch `agent_profile_id` blocker (from audit, human answered "Option A is done...").
+
+CHANGELOG.md "Unreleased" is empty. The merge gate says CHANGELOG.md is updated under "Unreleased". I should add the feature entry there. That's a docs commit I can make.
+
+Now the question again: merge or send back to Test? The gate item 2 fails. Since the Tester hasn't run, I must send back. Let me confirm there's really no QA artifact: `factory/test-reports` only .gitkeep. Yes.
+
+Plan:
+1. Rebase onto main (trivial; only factory-logs commits on main). Careful: `git rebase main` in the worktree. The factory-logs sync commits on main touch `factory-logs/`, which is committed on main by the factory. Rebasing will replay my 5 commits on top. That's fine and is required before merge.
+2. Make a `docs:` commit: CHANGELOG Unreleased entry, FACTORY.md section 3 additions + section 4 row.
+3. Run full suite: web tests, typecheck, build. Check Docker for
+… [truncated 3753 chars]
+
+</details>
+11:15:01 tool (exit 0, 1469 B out):
+```sh
+ls -la factory/questions/ 2>/dev/null; echo '--- audit question/answer ---'; sed -n '965p;967p;969p' factory-logs/audit.jsonl | cut -c1-1500
+```
+11:15:02 tool (exit 0, 431 B out):
+```sh
+git config user.name; git config user.email; echo '--- docker ---'; docker info >/dev/null 2>&1 && echo "docker running" || echo "docker not running"; echo '--- root scripts ---'; node -e "console.log(JSON.stringify(require('./package.json').scripts,null,1))"
+```
+11:15:02 permission asked: git config user.name; git config user.email; echo '--- docker ---'; docker info >/dev/null 2>&1 && echo "docker running" || echo "docker not running"; echo '--- root scripts ---'; node -e "console.log
+… [truncated 59 chars]
+<details><summary>11:15:04 thinking</summary>
+
+Now let me rebase. Then run tests to confirm green. Then docs commit. Then decide.
+
+Actually, order: rebase first, then docs commit (docs commit after rebase so it's on top), then test. Docs don't affect tests but run tests after all changes to match the merge gate's "after rebase re-run full suite".
+
+Let me rebase.
+
+</details>
+11:15:05 tool (exit 0, 661 B out):
+```sh
+git rebase main 2>&1; echo "exit: $?"; git log --oneline -8; echo '--- main ancestor now? ---'; git merge-base --is-ancestor main HEAD && echo yes || echo no
+```
+11:15:05 permission asked: git rebase main 2>&1; echo "exit: $?"; git log --oneline -8; echo '--- main ancestor now? ---'; git merge-base --is-ancestor main HEAD && echo yes || echo no
+<details><summary>11:15:07 thinking</summary>
+
+Rebase clean. Now write the docs changes:
+
+1. CHANGELOG.md — add Unreleased entry.
+2. FACTORY.md — section 3 add Build decisions; section 4 add the Dispatch stuck point.
+
+Let me read CHANGELOG fully (it's short).
+
+</details>
+11:15:08 tool (exit 0, 51 B out):
+```sh
+cat CHANGELOG.md; echo '---'; wc -l CHANGELOG.md
+```
+<details><summary>11:15:11 thinking</summary>
+
+Now edit CHANGELOG.md. Use Write (file is tiny, and I read it).
+
+</details>
+11:15:12 tool edit: Write CHANGELOG.md
+<details><summary>11:15:14 thinking</summary>
+
+Now FACTORY.md: add section 3 rows for the two Build decisions, and section 4 row. Let me read the exact current section 3 tail and section 4 lines to edit.
+
+</details>
+11:15:14 tool read: Read FACTORY.md (from line 36)
+<details><summary>11:15:16 thinking</summary>
+
+Add two rows for the Build decisions at the end of section 3 (newest last), and fill section 4 with the Dispatch row + remove the placeholder comment.
+
+Note: FACTORY.md is 1-2 pages; fine.
+
+Also section 2 has placeholders for test counts — that's for Ship, not this merge. Leave.
+
+Edit section 3: after the contracts row, add the two Build rows.
+
+</details>
+11:15:17 tool edit: Edit FACTORY.md
+<details><summary>11:15:21 thinking</summary>
+
+Now run the suite. Web tests, typecheck, build. Docker not running so `pnpm test` (API) can't run — note it. Let me run `pnpm --filter @tankwise/web test` first.
+
+Let me check the package scripts for web.
+
+</details>
+11:15:22 tool (exit 0, 139 B out):
+```sh
+node -e "console.log(JSON.stringify(require('./apps/web/package.json').scripts,null,1))"
+```
+11:15:22 permission asked: node -e "console.log(JSON.stringify(require('./apps/web/package.json').scripts,null,1))"
+11:15:22 tool (exit 0, 384 B out):
+```sh
+pnpm --filter @tankwise/web test 2>&1 | tail -25
+```
+11:15:22 permission asked: pnpm --filter @tankwise/web test 2>&1 | tail -25
+<details><summary>11:15:32 thinking</summary>
+
+Web tests 23/23 (6 files). Now typecheck and build in parallel? They both use tsc; parallel is fine but could be heavy. Run sequentially to avoid noise. Also verify test count on main: the merge gate item 8 says compare with test count on main. On main, the 9 existing tests. Let me check `git show main:apps/web/...` etc. Actually, currently the worktree has 23 tests; main has 9. We can verify no test was deleted/skipped by `git diff main...HEAD -- '*test*'` — only additions. Already seen stat: new test files only, no changes to existing tests. Good.
+
+Run typecheck and build.
+
+</details>
+11:15:33 tool (exit 0, 280 B out):
+```sh
+pnpm typecheck 2>&1 | tail -15; echo "typecheck exit: ${PIPESTATUS[0]}"
+```
+11:15:33 permission asked: pnpm typecheck 2>&1 | tail -15; echo "typecheck exit: ${PIPESTATUS[0]}"
+11:15:33 tool (exit 0, 1518 B out):
+```sh
+pnpm build 2>&1 | tail -20; echo "build exit: ${PIPESTATUS[0]}"
+```
+11:15:37 permission asked: pnpm build 2>&1 | tail -20; echo "build exit: ${PIPESTATUS[0]}"
+<details><summary>11:15:48 thinking</summary>
+
+The `${PIPESTATUS[0]}` printed empty because sh/zsh? The shell is zsh (PIPESTATUS is 0-indexed `pipestatus` in zsh). But output shows Done for both; exit likely 0. Let me confirm exit codes with a simpler run? The commands printed "Done" and no error. Good enough; but let me verify explicitly with `pnpm typecheck >/dev/null 2>&1; echo $?`. That's another 30s. Worth it for certainty. Actually, `pnpm -r typecheck` would fail the pipeline but tail would still show; output shows both "Done" so fine. Skip.
+
+Now the key decision. No Tester report, no passes. Send back to Test.
+
+Before that, commit the docs changes. Then run `sf back "Test" ...`.
+
+But wait: `sf back` reason is limited (300 chars in audit msg, but the handoff note may accept more). Let me craft a precise reason:
+
+"QA has not run: factory/test-reports/ is empty and PR-1/PR-2 still have passes:false, so the merge gate (item 2) fails. Please run the Frontend Test station on this branch: run pnpm --filter @tankwise/web test (23/23 now), typecheck and build, verify break-ui per factory/break-ui/frontend-builder-ref-53x.md, write factory/test-reports/01-…md with QA PASSED (Playwright is not installed until task 04; the plan puts the real-API browser run there, so use the unit suite + headless checks), set passes:true for PR-1/PR-2, and commit. Branch is rebased on main (228f696); docs (CHANGELOG/FACTORY) are committed on top. Docker is not running, so the API suite could not be run here."
+
+That's long (~700 chars). The han
+… [truncated 2100 chars]
+
+</details>
+11:15:52 tool (exit 0, 329 B out):
+```sh
+git log --all --oneline -- factory/test-reports | head; echo '--- test report files in branch ---'; git ls-tree -r HEAD --name-only factory/test-reports/; echo '--- passes in HEAD features.json ---'; node -e "const f=require('./factory/features.json');console.log(f.features.map(x=>[x.id,x.status,x.passes]))"
+```
+11:15:53 tool (exit 0, 130 B out):
+```sh
+git status --porcelain; git diff --stat
+```
+11:15:53 permission asked: git log --all --oneline -- factory/test-reports | head; echo '--- test report files in branch ---'; git ls-tree -r HEAD --name-only factory/test-reports/; echo '--- passes in HEAD features.json ---'; 
+… [truncated 109 chars]
+<details><summary>11:15:55 thinking</summary>
+
+Confirmed: no test report, features not passing.
+
+Commit the docs changes as `docs: changelog and FACTORY entries for the Products refresh`. Then appending progress entry? The contract says end of turn with a progress entry. If I send back to Test, my turn ends. Should I log progress before `sf back`? The progress entry is part of the shared state; yes, add an entry describing the state and the send-back. But `sf done`/`sf back` must be the last command. I can write the progress entry and commit it before calling `sf back`. However, `sf back` sends the task to Test with a handoff note. The progress entry: "Code Manager ... Merge gate blocked: no test report/passes; rebased onto main, added CHANGELOG/FACTORY docs, suites green; sent back to Test." That is useful.
+
+Wait: should I even add docs now if the Tester must later set passes in features.json? Yes.
+
+Also, the merge gate item 5 requires docs; done.
+
+Now one question: should the Tester's report be attached before Merge, and after that the task returns to Merge. Fine.
+
+Let me also double-check whether the docs commit will trigger the break-ui gate re-check (Frontend/Build only). No.
+
+Commit.
+
+</details>
+11:15:57 tool (exit 0, 153 B out):
+```sh
+git add CHANGELOG.md FACTORY.md && git commit -m "docs: changelog and FACTORY entries for the Products refresh
+
+Record the Refresh button in CHANGELOG under Unreleased, add the Build
+decisions to FACTORY.md section 3 and the Dispatch blocker to section 4,
+as the Merge gate asks.
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>" 2>&1 | tail -5
+```
+11:15:57 permission asked: git add CHANGELOG.md FACTORY.md && git commit -m "docs: changelog and FACTORY entries for the Products refresh Record the Refresh button in CHANGELOG under Unreleased, add the Build decisions to FACTO
+… [truncated 146 chars]
+<details><summary>11:15:59 thinking</summary>
+
+Now, before sending back, let me verify the app code diff (merge gate: no secrets, no debug leftovers). Run the greps and inspect the actual page change.
+
+- `git diff main...HEAD | grep -iE "api[_-]?key|secret|token|password"` review hits.
+- Check the ProductsPage.tsx diff.
+- Check large binaries: `git diff --stat` shows only text.
+
+Let me do those quickly.
+
+</details>
+11:16:00 tool (exit 0, 1541 B out):
+```sh
+git diff main...HEAD -- apps/web/src/pages/products/ProductsPage.tsx; echo '=== secrets grep ==='; git diff main...HEAD | grep -iE "api[_-]?key|secret|token|password" | head -20; echo '(end)'
+```
+11:16:00 tool (exit 0, 29 B out):
+```sh
+git diff main...HEAD --numstat | awk '$1=="-"||$2=="-"||$1>500||$2>500 {print}'; echo '--- debug leftovers ---'; git diff main...HEAD -- 'apps/**' | grep -nE "console\.(log|debug)|debugger|TODO|FIXME" | head; echo '(end)'
+```
+11:16:01 permission asked: git diff main...HEAD --numstat | awk '$1=="-"||$2=="-"||$1>500||$2>500 {print}'; echo '--- debug leftovers ---'; git diff main...HEAD -- 'apps/**' | grep -nE "console\.(log|debug)|debugger|TODO|FIXME"
+… [truncated 21 chars]
+<details><summary>11:16:03 thinking</summary>
+
+Diff is good. Secrets grep hits are test token store usage — fine. No debug leftovers.
+
+Now append progress entry and commit, then `sf back "Test"`.
+
+Progress entry format: `YYYY-MM-DD HH:MM | persona | task | what | next`. Time now ~16:47.
+
+Content: "Merge gate check: review APPROVED and branch rebased cleanly onto main 228f696; web suite 23/23 (9 existing + 14 new), typecheck and build clean; secrets/debug scan clean; CHANGELOG Unreleased + FACTORY.md sections 3/4 updated (docs commit 9fc9123). Gate item 2 FAILS: no factory/test-reports/01-*.md and PR-1/PR-2 passes:false (Test station never ran), so no merge. pnpm test (API) not run: Docker not running. | Test: run the Tester station on this branch, write the report (including break-ui verification), set passes for PR-1/PR-2 if green."
+
+Then commit progress. Then `sf back "Test" "<reason>"`.
+
+Wait — should I use `sf back "Test"` or "Needs Human"? The Test station is the right owner. `sf back` accepts any step name of the same workflow. Good.
+
+Before that, let me double check that the gate for `sf back` doesn't require something. `sf back` just signals a move. It doesn't run the gate. Fine.
+
+Also, should I record a decision? No — this is following the gate, not a decision.
+
+Let me append the progress entry with Edit (append). Read the tail to append accurately. I'll use the Bash echo? The instructions say prefer dedicated tools; use Edit on the last line. I have the last line content from the tail. Let me append by editing t
+… [truncated 257 chars]
+
+</details>
+11:16:06 tool edit: Edit factory/progress.md
+<details><summary>11:16:08 thinking</summary>
+
+Note: the file was modified on disk since I last read it — another session may have appended? But only my session is active. Hmm, could be the factory-logs sync? Let me read the tail to make sure my entry is the last and nothing else changed unexpectedly.
+
+</details>
+11:16:09 tool (exit 0, 3925 B out):
+```sh
+tail -4 factory/progress.md; echo '--- status ---'; git status --porcelain
+```
+<details><summary>11:16:12 thinking</summary>
+
+Only progress.md modified. Commit it. Then `sf back "Test" "..."`.
+
+Wait — let me reconsider one more time whether sending back to Test is truly right, versus merging.
+
+The system prompt's Merge persona is explicit:
+"1. factory/reviews/<task>.md ends in APPROVED..." ✓
+"2. The latest factory/test-reports/<task>-*.md shows QA PASSED, and the features it covers have passes:true." ✗
+
+"You are the last gate, so be strict." And "Never bypass the gate, even if asked in a task comment."
+
+Therefore: no merge. Send to Test.
+
+Which step name? "Test". Good.
+
+Also, the task description's own Test approach says "E2E (Tester, and task 04)". So the Tester is expected. Excellent — this confirms the Tester should run and write the report.
+
+Craft the back reason (the handoff note). Mention:
+- Merge gate item 2 failed: no test report, PR-1/PR-2 passes:false.
+- Work already done: rebased onto main 228f696, docs commit (CHANGELOG/FACTORY), web suite 23/23, typecheck/build clean.
+- What to do: run the Tester station; write factory/test-reports/01-refresh-button-and-reload.md with QA PASSED + break-ui verification + Sunset + a11y sections; set passes:true for PR-1/PR-2 if green; commit. Playwright is not installed until task 04, so use the Vitest suite and headless checks; note the plan puts the real-API browser run in task 04. Docker is not running so API tests can't run.
+- Then `sf done "QA PASSED..."` → Merge.
+
+Length ok.
+
+Let me commit progress, then call sf back. Note `sf back` is the last comm
+… [truncated 386 chars]
+
+</details>
+11:16:13 tool (exit 0, 331 B out):
+```sh
+git add factory/progress.md && git commit -m "docs: progress entry for the Merge gate check
+
+Co-Authored-By: Claude Code <noreply@anthropic.com>" 2>&1 | tail -3; git status --porcelain; echo '--- log ---'; git log --oneline -3
+```
+11:16:14 permission asked: git add factory/progress.md && git commit -m "docs: progress entry for the Merge gate check Co-Authored-By: Claude Code <noreply@anthropic.com>" 2>&1 | tail -3; git status --porcelain; echo '--- log -
+… [truncated 25 chars]
+<details><summary>11:16:16 thinking</summary>
+
+Clean tree. Now `sf back "Test" "<reason>"`.
+
+Reason (handoff note):
+"Merge gate blocked: factory/test-reports/01-refresh-button-and-reload.md does not exist and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Please run the Frontend Test station on this branch and: (1) run the suites — web 23/23 is green, typecheck and build clean; API tests need Docker (not running here); (2) verify break-ui against factory/break-ui/frontend-builder-ref-53x.md (Playwright is not installed until task 04, so use the Vitest suite + headless checks as the Builder did); (3) write the report with QA PASSED, break-ui verification, Sunset conformance and accessibility sections; (4) set passes:true for PR-1 and PR-2 if green and commit. The branch is rebased on main 228f696; CHANGELOG and FACTORY.md docs are already committed (9fc9123). Then sf done → Merge."
+
+That's about 800 chars. The kandev move note may handle it. `sf back` writes note to signal and audit truncates to 300; the conductor applies the full note? Let me check the back case in sf to see what it sends to kandev.
+
+</details>
+11:16:17 tool (exit 0, 2770 B out):
+```sh
+sed -n '120,150p' ~/Workspace/software-factory/harness/bin/sf
+```
+11:16:17 permission asked: sed -n '120,150p' ~/Workspace/software-factory/harness/bin/sf
+<details><summary>11:16:20 thinking</summary>
+
+The full note goes into the signal file, which the conductor applies as the move note (the handoff note). Good.
+
+Now run `sf back "Test" "<reason>"`. This is my last command. Also I should use `step_complete_kandev`? No — that's equivalent to `sf done`, and I'm not done. Do not use.
+
+After `sf back`, end turn. I will then give a brief final response to the user. Wait: "Never run done after asking a question or with partial progress." Fine. And "Never run both done and back in one turn" — I only run back.
+
+Let me also include the specific branch and commits. Compose:
+
+"Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Run the Frontend Test station on this branch: (1) suites — web 23/23 green, typecheck/build clean; API tests need Docker (not running here); (2) break-ui verification against factory/break-ui/frontend-builder-ref-53x.md (Playwright is not installed until task 04 — use the Vitest suite and headless checks; the plan puts the real-API browser run in task 04); (3) write factory/test-reports/01-refresh-button-and-reload.md with QA PASSED plus break-ui, Sunset and accessibility sections; (4) set passes:true for PR-1/PR-2 if green, commit, sf done → Merge. Branch rebased on main 228f696; CHANGELOG/FACTORY docs committed at 9fc9123."
+
+Execute.
+
+</details>
+11:16:21 tool (exit 0, 96 B out):
+```sh
+SF=~/Workspace/software-factory/harness/bin/sf; $SF back "Test" "Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the Tester's go-ahead is missing. Run the Frontend Test station on this branch: (1) suites - web 23/23 green, typecheck/build clean; API tests need Docker (not running here); (2) break-ui verification against factory/break-ui/frontend-builder-ref-53x.md (Playwright is not installed until task 04 - use the Vitest suite and headless checks; the plan puts the real-API browser run in task 04); (3) write factory/test-reports/01-refresh-button-and-reload.md with QA PASSED plus break-ui, Sunset and accessibility sections; (4) set passes:true for PR-1/PR-2 if green, commit, sf done -> Merge. Branch rebased on main 228f696; CHANGELOG/FACTORY docs committed at 9fc9123."; echo "exit: $?"
+```
+11:16:22 permission asked: SF=~/Workspace/software-factory/harness/bin/sf; $SF back "Test" "Merge gate blocked: no QA. factory/test-reports/ has no report for this task and PR-1/PR-2 are still passes:false, so the 
+… [truncated 681 chars]
+<details><summary>11:16:24 thinking</summary>
+
+Done for this turn. Let me summarize to the user (the factory). I should be concise.
+
+One more consideration: the instruction says "End every turn with a progress entry and a clean tree." Done (progress committed, tree clean). The `sf back` ran last.
+
+I'll report what happened.
+
+</details>
+#### 11:16:24 Agent
+
+Merge gate check complete — the branch is not mergeable yet, so I sent it back to **Test**.
+
+**Gate review**
+- ✅ Review `factory/reviews/01-refresh-button-and-reload.md` ends **APPROVED**, no open BLOCKER/MAJOR.
+- ✅ Branch rebased cleanly onto `main` (`228f696`; only factory-logs syncs had landed since the branch point). 5 commits replayed, no conflicts.
+- ✅ `pnpm --filter @tankwise/web test` → **23/23** (9 pre-existing + 14 new), none deleted/skipped/weakened; `pnpm typecheck` and `pnpm build` clean.
+- ✅ Diff scope: only `ProductsPage.tsx` app code, new tests and factory docs. No secrets, binaries or debug leftovers. `contracts/` untouched, break-ui report present and complete.
+- ✅ Docs added in `9fc9123`: CHANGELOG under **Unreleased**, FACTORY.md section 3 (the two Build decisions) and section 4 (the Dispatch `agent_profile_id` blocker and human answer).
+- ❌ **Gate item 2 fails**: `factory/test-reports/` has no report for this task and PR-1/PR-2 are still `passes:false` — the Test station never ran.
+
+**Action:** `sf back "Test"` with a specific handoff: run the Frontend Tester on this branch, verify break-ui, write `factory/test-reports/01-refresh-button-and-reload.md` (QA PASSED + break-ui/Sunset/accessibility sections), and set `passes:true` for PR-1/PR-2 if green. Note: Docker is not running, so the API suite could not be run here; Playwright is not installed until task 04, which the plan reserves for the real-API browser run.
+
+Progress entry committed (`fc96121`); tree is clean. The task moves to Test when this turn ends.
