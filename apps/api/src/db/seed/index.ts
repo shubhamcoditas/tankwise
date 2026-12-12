@@ -688,7 +688,7 @@ export async function seed(url?: string) {
   return counts;
 }
 
-/** Whether a historical load would have been safe. Mirrors the rules in the problem statement. */
+/** Whether a historical load would have been safe. Mirrors the safety rules in docs/domain.md. */
 function canLoad(
   t: TankRow,
   p: ProductRow,
